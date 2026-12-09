@@ -342,6 +342,8 @@ export function App() {
 
   const handleDeletePage = useCallback(
     (pageId: string) => {
+      const deletedIdx = project.pages.findIndex((p) => p.id === pageId);
+      const deletedPage = deletedIdx >= 0 ? project.pages[deletedIdx] : null;
       const remainingCount = project.pages.filter((p) => p.id !== pageId).length;
       commitProject((prev) => ({
         ...prev,
@@ -349,10 +351,11 @@ export function App() {
         fields: prev.fields.filter((f) => f.pageId !== pageId),
       }));
       setSelectedFieldId(null);
+      const deletedLabel = deletedPage ? `Page ${deletedIdx + 1} (${deletedPage.fileName})` : 'page';
       setStatusMessage(
         remainingCount === 0
-          ? 'All pages removed — upload form images or a PDF to begin.'
-          : `Deleted page (${remainingCount} page(s) remaining).`
+          ? `Removed ${deletedLabel} — upload form images or a PDF to begin.`
+          : `Removed ${deletedLabel} — ${remainingCount} page(s) remaining.`
       );
     },
     [commitProject, project.pages]

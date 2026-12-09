@@ -131,8 +131,8 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 active:scale-95 text-white text-xs font-medium shadow-sm shadow-violet-500/20 transition-all cursor-pointer whitespace-nowrap"
         >
           <ImagePlus className="w-3.5 h-3.5" />
-          <span className="hidden xl:inline">Upload Form / PDF</span>
-          <span className="xl:hidden">Upload</span>
+          <span className="hidden 2xl:inline">Upload Form / PDF</span>
+          <span className="2xl:hidden">Upload</span>
         </button>
 
         <input
@@ -157,18 +157,6 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           <FolderOpen className="w-3.5 h-3.5 text-amber-400" />
           <span className="hidden md:inline">Load</span>
         </button>
-
-        {hasPages && (
-          <button
-            type="button"
-            onClick={onClearAll}
-            title="Clear all uploaded pages and fields"
-            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md bg-zinc-900 hover:bg-rose-600/90 active:scale-95 text-zinc-300 hover:text-white border border-zinc-800 text-xs transition-all cursor-pointer whitespace-nowrap"
-          >
-            <Trash2 className="w-3.5 h-3.5 text-rose-400 group-hover:text-white" />
-            <span className="hidden xl:inline">Clear</span>
-          </button>
-        )}
       </div>
 
       {/* Crop / Scroll Mode */}

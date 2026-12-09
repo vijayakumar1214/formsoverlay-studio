@@ -14,8 +14,10 @@ interface FormCanvasProps {
   onUploadFiles: (files: FileList) => void;
   onSelectField: (fieldId: string | null) => void;
   onCreateField: (rect: { x: number; y: number; width: number; height: number }) => MappedField;
+  onSnapshotBeforeDrag: () => void;
   onUpdateField: (fieldId: string, patch: Partial<MappedField>, recordHistory?: boolean) => void;
   onDeleteField: (fieldId: string) => void;
+  onZoomChange: (zoom: number) => void;
 }
 
 type DragState =
@@ -54,8 +56,10 @@ export const FormCanvas: React.FC<FormCanvasProps> = ({
   onUploadFiles,
   onSelectField,
   onCreateField,
+  onSnapshotBeforeDrag,
   onUpdateField,
   onDeleteField,
+  onZoomChange,
 }) => {
   const mainRef = useRef<HTMLElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
@@ -262,6 +266,13 @@ export const FormCanvas: React.FC<FormCanvasProps> = ({
     <main
       ref={mainRef}
       className="canvas-grid flex-1 overflow-auto p-2 sm:p-6 flex justify-center items-start relative"
+      onWheel={(e) => {
+        if (e.ctrlKey || e.metaKey) {
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 15 : -15;
+          onZoomChange(Math.min(250, Math.max(50, zoom + delta)));
+        }
+      }}
       onDragOver={(e) => {
         e.preventDefault();
         setIsDropping(true);
@@ -323,6 +334,7 @@ export const FormCanvas: React.FC<FormCanvasProps> = ({
                 }
                 onSelectField(field.id);
                 if (interactionMode === 'pan') return;
+                onSnapshotBeforeDrag();
                 const pt = getPercentCoords(e.clientX, e.clientY);
                 setDrag({
                   kind: 'move',
@@ -422,6 +434,7 @@ export const FormCanvas: React.FC<FormCanvasProps> = ({
                       key={h}
                       onPointerDown={(e) => {
                         e.stopPropagation();
+                        onSnapshotBeforeDrag();
                         const pt = getPercentCoords(e.clientX, e.clientY);
                         setDrag({
                           kind: 'resize',
@@ -491,6 +504,7 @@ export const FormCanvas: React.FC<FormCanvasProps> = ({
             />
             <button
               type="button"
+              onPointerDown={(e) => e.preventDefault()}
               onClick={commitQuickLabel}
               className="p-1 rounded bg-violet-600 hover:bg-violet-500 text-white cursor-pointer"
               title="Save field name (Enter)"
@@ -499,6 +513,7 @@ export const FormCanvas: React.FC<FormCanvasProps> = ({
             </button>
             <button
               type="button"
+              onPointerDown={(e) => e.preventDefault()}
               onClick={() => {
                 onDeleteField(quickField.id);
                 setQuickPromptFieldId(null);

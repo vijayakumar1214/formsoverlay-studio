@@ -26,7 +26,7 @@ function readFileAsDataUrl(file: File): Promise<string> {
   });
 }
 
-async function loadPdfPages(file: File, startIndex: number): Promise<FormPage[]> {
+async function loadPdfPages(file: File, usedNames: Set<string>): Promise<FormPage[]> {
   const buffer = await file.arrayBuffer();
   const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
   const pages: FormPage[] = [];
@@ -52,10 +52,13 @@ async function loadPdfPages(file: File, startIndex: number): Promise<FormPage[]>
     const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
     const aspect = canvas.width / canvas.height;
 
+    const fileName = nextUniqueFileName(usedNames, 'jpg');
+    usedNames.add(fileName);
+
     pages.push({
       id: uid('page'),
       name: `${baseName} - Page ${i}`,
-      fileName: `page_${startIndex + i}.jpg`,
+      fileName,
       dataUrl,
       width: canvas.width,
       height: canvas.height,
@@ -66,25 +69,39 @@ async function loadPdfPages(file: File, startIndex: number): Promise<FormPage[]>
   return pages;
 }
 
-export async function loadUploadedFiles(files: FileList | File[], existingCount: number): Promise<FormPage[]> {
+function nextUniqueFileName(usedNames: Set<string>, ext: string): string {
+  let idx = 1;
+  while (usedNames.has(`page_${idx}.${ext}`)) {
+    idx += 1;
+  }
+  return `page_${idx}.${ext}`;
+}
+
+export async function loadUploadedFiles(
+  files: FileList | File[],
+  existingFileNames: string[] = []
+): Promise<FormPage[]> {
   const list = Array.from(files);
   const loaded: FormPage[] = [];
+  const usedNames = new Set(existingFileNames);
 
   for (const file of list) {
     if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
-      const pdfPages = await loadPdfPages(file, existingCount + loaded.length);
+      const pdfPages = await loadPdfPages(file, usedNames);
       loaded.push(...pdfPages);
     } else if (file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name)) {
       const dataUrl = await readFileAsDataUrl(file);
       const { width, height } = await loadImageDimensions(dataUrl);
       const aspect = width / Math.max(height, 1);
-      const idx = existingCount + loaded.length + 1;
-      const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+      const rawExt = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+      const ext = rawExt === 'jpeg' ? 'jpg' : rawExt;
+      const fileName = nextUniqueFileName(usedNames, ext);
+      usedNames.add(fileName);
 
       loaded.push({
         id: uid('page'),
         name: file.name.replace(/\.[^.]+$/, ''),
-        fileName: `page_${idx}.${ext === 'jpeg' ? 'jpg' : ext}`,
+        fileName,
         dataUrl,
         width,
         height,

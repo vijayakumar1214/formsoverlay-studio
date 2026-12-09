@@ -26,7 +26,7 @@ Software teams integrating with printed or PDF-based forms (banking AOF/KYC form
 ## 2. Project Structure & File Responsibilities
 
 ```text
-field-mapping-tool/
+formsoverlay-studio/
 ├── index.html                  # Document title ("FormOverlay Studio") & viewport-fit=cover
 ├── package.json                # Package metadata, scripts, dependencies & version ("1.0.0")
 ├── vite.config.ts              # Base path ('./'), React plugin, Tailwind v4 plugin, __APP_VERSION__
@@ -73,12 +73,19 @@ field-mapping-tool/
 
 The repository is initialized on a single `prod` branch. To publish to GitHub:
 
-1. Create a new empty repository on GitHub (e.g., `form-overlay-studio`) — **do not** initialize with README/license on GitHub since they already exist locally.
-2. Connect and push your `prod` branch:
+### Where to Get `https://github.com/<your-username>/<your-repo>.git`
+1. Sign in to [github.com](https://github.com) and click **`+` (top-right) → New repository**.
+2. Name the repository `formsoverlay-studio` (or any name you prefer), keep **"Add a README file"** unchecked, and click **Create repository**.
+3. On the setup page under **"…or push an existing repository from the command line"**, copy the HTTPS URL shown there — it looks like:
+   `https://github.com/<your-username>/formsoverlay-studio.git`
+   *(You can also grab it anytime from your repo's green **`<> Code`** button → **HTTPS** tab.)*
+
+### Push the Single `prod` Branch to GitHub
+1. Connect and push your `prod` branch:
    ```bash
-   cd field-mapping-tool
-   git remote add origin https://github.com/<your-username>/form-overlay-studio.git
-   git push -u origin prod
+   cd formsoverlay-studio
+   git remote add origin https://github.com/<your-username>/formsoverlay-studio.git
+   git push -u origin prod --tags
    ```
 3. On GitHub → **Settings → Branches**, verify `prod` is the **Default branch** so all deployments and visitors land on `prod`.
 4. **Tracking Releases**:

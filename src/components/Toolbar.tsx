@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Code2,
   Crop,
@@ -14,6 +14,7 @@ import {
   Save,
   Sparkles,
   Tag,
+  Trash2,
   Undo2,
   ZoomIn,
   ZoomOut,
@@ -36,6 +37,7 @@ interface ToolbarProps {
   onUndo: () => void;
   onRedo: () => void;
   hasPages: boolean;
+  onClearAll: () => void;
   onOpenCodeModal: () => void;
   onDownloadHtml: () => void;
   onDownloadZip: () => void;
@@ -59,6 +61,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onUndo,
   onRedo,
   hasPages,
+  onClearAll,
   onOpenCodeModal,
   onDownloadHtml,
   onDownloadZip,
@@ -67,7 +70,26 @@ export const Toolbar: React.FC<ToolbarProps> = ({
 }) => {
   const uploadInputRef = useRef<HTMLInputElement>(null);
   const projectInputRef = useRef<HTMLInputElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMobileMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileMenuOpen]);
 
   return (
     <header className="shrink-0 border-b border-zinc-800/90 bg-zinc-950/95 backdrop-blur-md px-2.5 sm:px-3 py-1.5 flex flex-wrap lg:flex-nowrap items-center gap-1.5 sm:gap-2 relative z-30">
@@ -135,6 +157,18 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           <FolderOpen className="w-3.5 h-3.5 text-amber-400" />
           <span className="hidden md:inline">Load</span>
         </button>
+
+        {hasPages && (
+          <button
+            type="button"
+            onClick={onClearAll}
+            title="Clear all uploaded pages and fields"
+            className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md bg-zinc-900 hover:bg-rose-600/90 active:scale-95 text-zinc-300 hover:text-white border border-zinc-800 text-xs transition-all cursor-pointer whitespace-nowrap"
+          >
+            <Trash2 className="w-3.5 h-3.5 text-rose-400 group-hover:text-white" />
+            <span className="hidden xl:inline">Clear</span>
+          </button>
+        )}
       </div>
 
       {/* Crop / Scroll Mode */}
@@ -299,7 +333,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
       </div>
 
       {/* Mobile / Tablet Compact Actions Menu */}
-      <div className="lg:hidden ml-auto flex items-center gap-1.5">
+      <div ref={menuRef} className="lg:hidden ml-auto flex items-center gap-1.5 relative">
         <button
           type="button"
           disabled={!hasPages}
@@ -317,101 +351,115 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         >
           <MoreHorizontal className="w-4 h-4" />
         </button>
-      </div>
 
-      {mobileMenuOpen && (
-        <div className="lg:hidden animate-pop-in absolute right-2.5 top-12 w-56 rounded-xl bg-zinc-900 border border-zinc-700 shadow-2xl p-2 space-y-1 z-50">
-          <div className="flex items-center justify-between gap-1 pb-1.5 mb-1 border-b border-zinc-800">
+        {mobileMenuOpen && (
+          <div
+            className="animate-pop-in absolute right-0 top-10 w-56 rounded-xl bg-zinc-900 border border-zinc-700 shadow-2xl p-2 space-y-1 z-50"
+          >
+            <div className="flex items-center justify-between gap-1 pb-1.5 mb-1 border-b border-zinc-800">
+              <button
+                type="button"
+                onClick={() => onZoomChange(Math.max(50, zoom - 15))}
+                className="px-2.5 py-1 rounded bg-zinc-800 text-xs text-zinc-200 border border-zinc-700"
+              >
+                −
+              </button>
+              <button
+                type="button"
+                onClick={() => onZoomChange(100)}
+                className="px-2.5 py-1 rounded bg-zinc-800 text-xs font-mono text-zinc-200 border border-zinc-700"
+              >
+                {zoom}%
+              </button>
+              <button
+                type="button"
+                onClick={() => onZoomChange(Math.min(250, zoom + 15))}
+                className="px-2.5 py-1 rounded bg-zinc-800 text-xs text-zinc-200 border border-zinc-700"
+              >
+                +
+              </button>
+            </div>
+            <div className="flex gap-1 pb-1.5 mb-1 border-b border-zinc-800 sm:hidden">
+              <button
+                type="button"
+                disabled={!canUndo}
+                onClick={onUndo}
+                className="flex-1 py-1 rounded bg-zinc-800 text-xs text-zinc-200 disabled:opacity-40"
+              >
+                Undo
+              </button>
+              <button
+                type="button"
+                disabled={!canRedo}
+                onClick={onRedo}
+                className="flex-1 py-1 rounded bg-zinc-800 text-xs text-zinc-200 disabled:opacity-40"
+              >
+                Redo
+              </button>
+            </div>
             <button
               type="button"
-              onClick={() => onZoomChange(Math.max(50, zoom - 15))}
-              className="px-2.5 py-1 rounded bg-zinc-800 text-xs text-zinc-200 border border-zinc-700"
+              disabled={!hasPages}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onDownloadZip();
+              }}
+              className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-zinc-800 text-xs text-teal-300 disabled:opacity-40"
             >
-              −
+              <FileArchive className="w-3.5 h-3.5" />
+              Download ZIP Bundle
             </button>
             <button
               type="button"
-              onClick={() => onZoomChange(100)}
-              className="px-2.5 py-1 rounded bg-zinc-800 text-xs font-mono text-zinc-200 border border-zinc-700"
+              disabled={!hasPages}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onDownloadSampleJson();
+              }}
+              className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-zinc-800 text-xs text-zinc-200 disabled:opacity-40"
             >
-              {zoom}%
+              <FileJson className="w-3.5 h-3.5 text-teal-400" />
+              Export sample-data.json
             </button>
             <button
               type="button"
-              onClick={() => onZoomChange(Math.min(250, zoom + 15))}
-              className="px-2.5 py-1 rounded bg-zinc-800 text-xs text-zinc-200 border border-zinc-700"
+              disabled={!hasPages}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenCodeModal();
+              }}
+              className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-zinc-800 text-xs text-zinc-200 disabled:opacity-40"
             >
-              +
+              <Code2 className="w-3.5 h-3.5 text-violet-400" />
+              View Code
+            </button>
+            <button
+              type="button"
+              disabled={!hasPages}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onSaveProject();
+              }}
+              className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-zinc-800 text-xs text-zinc-200 disabled:opacity-40"
+            >
+              <Save className="w-3.5 h-3.5 text-amber-400" />
+              Save Project (.json)
+            </button>
+            <button
+              type="button"
+              disabled={!hasPages}
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onClearAll();
+              }}
+              className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-rose-950/60 text-xs text-rose-400 disabled:opacity-40 border-t border-zinc-800 mt-1 pt-2"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Clear All Pages
             </button>
           </div>
-          <div className="flex gap-1 pb-1.5 mb-1 border-b border-zinc-800 sm:hidden">
-            <button
-              type="button"
-              disabled={!canUndo}
-              onClick={onUndo}
-              className="flex-1 py-1 rounded bg-zinc-800 text-xs text-zinc-200 disabled:opacity-40"
-            >
-              Undo
-            </button>
-            <button
-              type="button"
-              disabled={!canRedo}
-              onClick={onRedo}
-              className="flex-1 py-1 rounded bg-zinc-800 text-xs text-zinc-200 disabled:opacity-40"
-            >
-              Redo
-            </button>
-          </div>
-          <button
-            type="button"
-            disabled={!hasPages}
-            onClick={() => {
-              setMobileMenuOpen(false);
-              onDownloadZip();
-            }}
-            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-zinc-800 text-xs text-teal-300 disabled:opacity-40"
-          >
-            <FileArchive className="w-3.5 h-3.5" />
-            Download ZIP Bundle
-          </button>
-          <button
-            type="button"
-            disabled={!hasPages}
-            onClick={() => {
-              setMobileMenuOpen(false);
-              onDownloadSampleJson();
-            }}
-            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-zinc-800 text-xs text-zinc-200 disabled:opacity-40"
-          >
-            <FileJson className="w-3.5 h-3.5 text-teal-400" />
-            Export sample-data.json
-          </button>
-          <button
-            type="button"
-            disabled={!hasPages}
-            onClick={() => {
-              setMobileMenuOpen(false);
-              onOpenCodeModal();
-            }}
-            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-zinc-800 text-xs text-zinc-200 disabled:opacity-40"
-          >
-            <Code2 className="w-3.5 h-3.5 text-violet-400" />
-            View Code
-          </button>
-          <button
-            type="button"
-            disabled={!hasPages}
-            onClick={() => {
-              setMobileMenuOpen(false);
-              onSaveProject();
-            }}
-            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-zinc-800 text-xs text-zinc-200 disabled:opacity-40"
-          >
-            <Save className="w-3.5 h-3.5 text-amber-400" />
-            Save Project (.json)
-          </button>
-        </div>
-      )}
+        )}
+      </div>
     </header>
   );
 };

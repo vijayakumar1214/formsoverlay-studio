@@ -34,7 +34,7 @@ Generating filled PDFs or printable HTML forms from pre-printed layouts (banking
 ## Project Structure
 
 ```text
-field-mapping-tool/
+formsoverlay-studio/
 ├── index.html                      # App shell & viewport meta
 ├── package.json                    # Dependencies & release version (source for footer badge)
 ├── vite.config.ts                  # Vite + Tailwind v4 + __APP_VERSION__ injection

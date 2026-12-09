@@ -10,6 +10,7 @@ interface PageSidebarProps {
   onMovePage: (pageId: string, direction: -1 | 1) => void;
   onToggleFitMode: (pageId: string, fitMode: PageFitMode) => void;
   onDeletePage: (pageId: string) => void;
+  onClearAll: () => void;
   onUploadFiles: (files: FileList) => void;
 }
 
@@ -21,6 +22,7 @@ export const PageSidebar: React.FC<PageSidebarProps> = ({
   onMovePage,
   onToggleFitMode,
   onDeletePage,
+  onClearAll,
   onUploadFiles,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -44,14 +46,27 @@ export const PageSidebar: React.FC<PageSidebarProps> = ({
             }
           }}
         />
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-zinc-900 hover:bg-zinc-800 active:scale-95 text-zinc-200 text-xs border border-zinc-800 transition-all cursor-pointer"
-        >
-          <Plus className="w-3 h-3 text-violet-400" />
-          Add
-        </button>
+        <div className="flex items-center gap-1">
+          {pages.length > 0 && (
+            <button
+              type="button"
+              onClick={onClearAll}
+              title="Clear all uploaded pages & fields"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-zinc-900 hover:bg-rose-600/90 active:scale-95 text-zinc-400 hover:text-white text-xs border border-zinc-800 transition-all cursor-pointer"
+            >
+              <Trash2 className="w-3 h-3" />
+              Clear
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-zinc-900 hover:bg-zinc-800 active:scale-95 text-zinc-200 text-xs border border-zinc-800 transition-all cursor-pointer"
+          >
+            <Plus className="w-3 h-3 text-violet-400" />
+            Add
+          </button>
+        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-3 lg:p-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-2.5 lg:gap-2 content-start">

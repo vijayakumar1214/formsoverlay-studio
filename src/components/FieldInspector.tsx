@@ -77,10 +77,19 @@ export const FieldInspector: React.FC<FieldInspectorProps> = ({
                   const nextKey = selectedField.isLiteral
                     ? nextLabel
                     : toSnakeCase(nextLabel) || 'field';
+                  const prevSuggested = suggestSampleValue(
+                    selectedField.label,
+                    selectedField.key,
+                    selectedField.type
+                  );
+                  const shouldUpdateSample =
+                    !selectedField.sampleValue || selectedField.sampleValue === prevSuggested;
                   onUpdateField(selectedField.id, {
                     label: nextLabel,
                     key: nextKey,
-                    sampleValue: suggestSampleValue(nextLabel, nextKey, selectedField.type),
+                    ...(shouldUpdateSample
+                      ? { sampleValue: suggestSampleValue(nextLabel, nextKey, selectedField.type) }
+                      : {}),
                   });
                 }}
                 placeholder="e.g. Entity Name"

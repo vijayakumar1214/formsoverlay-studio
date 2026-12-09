@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Check, Copy, X } from 'lucide-react';
 import type { MappingProject } from '../types';
 import { generateHtmlTemplate, generateSampleJson } from '../utils/exporter';
@@ -14,6 +14,14 @@ export const CodeModal: React.FC<CodeModalProps> = ({ project, onClose }) => {
   const [withSampleData, setWithSampleData] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
   const code =
     tab === 'html'
       ? generateHtmlTemplate(project, { embedImages, withSampleData })
@@ -26,8 +34,14 @@ export const CodeModal: React.FC<CodeModalProps> = ({ project, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="animate-modal-in bg-zinc-900 border border-zinc-700/80 rounded-xl shadow-2xl w-full max-w-4xl max-h-[88vh] flex flex-col">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="animate-modal-in bg-zinc-900 border border-zinc-700/80 rounded-xl shadow-2xl w-full max-w-4xl max-h-[88vh] flex flex-col"
+      >
         <div className="px-4 py-3 border-b border-zinc-800 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-1 bg-zinc-800 p-0.5 rounded-md border border-zinc-700">
             <button

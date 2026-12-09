@@ -2,7 +2,7 @@
 
 A visual, responsive, browser-based **Form Field Mapping Studio** built with React, TypeScript, Vite, Tailwind CSS v4, PDF.js, and JSZip. Upload any blank form (JPG, PNG, or multi-page PDF), crop/draw field boxes directly on the page, configure field behavior (`Text`, `Boxed` character grids, or `Tick ✔` checkboxes), preview with live sample data, and export production-ready HTML overlay templates + `sample-data.json`.
 
-> Complete GitHub `prod` branch, free hosting, architecture, and LinkedIn launch instructions are available in [DEPLOYMENT_AND_LAUNCH.md](./DEPLOYMENT_AND_LAUNCH.md).
+> Complete GitHub `main` branch, free hosting, architecture, and LinkedIn launch instructions are available in [DEPLOYMENT_AND_LAUNCH.md](./DEPLOYMENT_AND_LAUNCH.md).
 
 ---
 

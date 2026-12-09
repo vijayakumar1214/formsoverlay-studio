@@ -69,9 +69,9 @@ formsoverlay-studio/
 
 ---
 
-## 4. GitHub Setup (Single `prod` Branch Workflow)
+## 4. GitHub Setup (Single `main` Branch Workflow)
 
-The repository is initialized on a single `prod` branch. To publish to GitHub:
+The repository is maintained on a single `main` branch. To publish to GitHub:
 
 ### Where to Get `https://github.com/<your-username>/<your-repo>.git`
 1. Sign in to [github.com](https://github.com) and click **`+` (top-right) → New repository**.
@@ -80,20 +80,20 @@ The repository is initialized on a single `prod` branch. To publish to GitHub:
    `https://github.com/<your-username>/formsoverlay-studio.git`
    *(You can also grab it anytime from your repo's green **`<> Code`** button → **HTTPS** tab.)*
 
-### Push the Single `prod` Branch to GitHub
-1. Connect and push your `prod` branch:
+### Push the Single `main` Branch to GitHub
+1. Connect and push your `main` branch:
    ```bash
    cd formsoverlay-studio
    git remote add origin https://github.com/<your-username>/formsoverlay-studio.git
-   git push -u origin prod --tags
+   git push -u origin main --tags
    ```
-3. On GitHub → **Settings → Branches**, verify `prod` is the **Default branch** so all deployments and visitors land on `prod`.
+3. On GitHub → **Settings → Branches**, verify `main` is the **Default branch** so all deployments and visitors land on `main`.
 4. **Tracking Releases**:
    - The footer automatically reads `version` from `package.json`.
-   - When shipping an update on `prod`:
+   - When shipping an update on `main`:
      ```bash
      npm version patch -m "chore(release): v%s"
-     git push origin prod --tags
+     git push origin main --tags
      ```
 
 ---
@@ -102,32 +102,32 @@ The repository is initialized on a single `prod` branch. To publish to GitHub:
 
 Because FormOverlay Studio is 100% client-side static HTML/JS/CSS (`dist/`), every major static platform hosts it free with HTTPS:
 
-### Option A: Vercel (Recommended — Auto-Deploys from `prod`)
+### Option A: Vercel (Recommended — Auto-Deploys from `main`)
 1. Sign in at [vercel.com](https://vercel.com) with GitHub.
-2. Click **Add New → Project** and import `form-overlay-studio`.
+2. Click **Add New → Project** and import `formsoverlay-studio`.
 3. Confirm settings:
-   - **Production Branch**: `prod`
+   - **Production Branch**: `main`
    - **Framework Preset**: `Vite`
    - **Build Command**: `npm run build`
    - **Output Directory**: `dist`
-4. Click **Deploy**. Every push to `prod` automatically updates your live URL.
+4. Click **Deploy**. Every push to `main` automatically updates your live URL.
 
 ### Option B: Cloudflare Pages (Unlimited Free Bandwidth)
 1. Go to **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git**.
-2. Select `form-overlay-studio`, set Production Branch to `prod`, Build Command `npm run build`, Output directory `dist`.
+2. Select `formsoverlay-studio`, set Production Branch to `main`, Build Command `npm run build`, Output directory `dist`.
 
 ### Option C: Netlify (Git or Drag-and-Drop)
-- **Git**: Connect repo, set branch `prod`, build `npm run build`, publish `dist`.
+- **Git**: Connect repo, set branch `main`, build `npm run build`, publish `dist`.
 - **No-Git Drag & Drop**: Run `npm run build` locally and drop the `dist/` folder onto [app.netlify.com/drop](https://app.netlify.com/drop).
 
 ### Option D: GitHub Pages (GitHub Actions)
-Because `vite.config.ts` sets `base: './'`, relative asset paths work seamlessly on `https://<username>.github.io/form-overlay-studio/`.
-1. Create `.github/workflows/deploy.yml` targeting `branches: [prod]`:
+Because `vite.config.ts` sets `base: './'`, relative asset paths work seamlessly on `https://<username>.github.io/formsoverlay-studio/`.
+1. Create `.github/workflows/deploy.yml` targeting `branches: [main]`:
    ```yaml
    name: Deploy to GitHub Pages
    on:
      push:
-       branches: [prod]
+       branches: [main]
    permissions:
      contents: read
      pages: write

@@ -1,5 +1,7 @@
 export type FieldType = 'text' | 'boxed' | 'checkbox';
 
+export type DrawTool = FieldType;
+
 export type PageFitMode = 'stretch' | 'contain';
 
 export type PreviewMode = 'tags' | 'sample';

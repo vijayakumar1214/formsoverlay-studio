@@ -6,6 +6,7 @@ import { FormCanvas } from './components/FormCanvas';
 import { PageSidebar } from './components/PageSidebar';
 import { Toolbar } from './components/Toolbar';
 import type {
+  DrawTool,
   InteractionMode,
   MappedField,
   MappingProject,
@@ -101,6 +102,7 @@ export function App() {
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
   const [previewMode, setPreviewMode] = useState<PreviewMode>('tags');
   const [interactionMode, setInteractionMode] = useState<InteractionMode>('draw');
+  const [drawTool, setDrawTool] = useState<DrawTool>('text');
   const [mobileTab, setMobileTab] = useState<MobileTab>('canvas');
   const [zoom, setZoom] = useState<number>(100);
   const [isLoading, setIsLoading] = useState(false);
@@ -223,7 +225,7 @@ export function App() {
   const handleCreateField = useCallback(
     (rect: { x: number; y: number; width: number; height: number }): MappedField => {
       const targetPageId = activePage?.id ?? '';
-      const isLikelyCheckbox = rect.width < 3.4 && rect.height < 2.6;
+      const isLikelyCheckbox = drawTool === 'checkbox' || (drawTool === 'text' && rect.width < 3.4 && rect.height < 2.6);
       const existingKeys = new Set(project.fields.map((f) => f.key));
       let index = project.fields.length + 1;
       const prefix = isLikelyCheckbox ? 'Option' : 'Field';
@@ -232,7 +234,7 @@ export function App() {
       }
       const defaultLabel = `${prefix} ${index}`;
       const defaultKey = toSnakeCase(defaultLabel);
-      const fieldType = isLikelyCheckbox ? 'checkbox' : 'text';
+      const fieldType = drawTool === 'boxed' ? 'boxed' : isLikelyCheckbox ? 'checkbox' : 'text';
 
       const created: MappedField = {
         id: uid('fld'),
@@ -259,7 +261,7 @@ export function App() {
       setStatusMessage(`Mapped "${defaultLabel}" (${formatShortType(fieldType)}).`);
       return created;
     },
-    [activePage, commitProject, project.fields]
+    [activePage, commitProject, drawTool, project.fields]
   );
 
   const handleUpdateField = useCallback(
@@ -436,6 +438,8 @@ export function App() {
         onPreviewModeChange={setPreviewMode}
         interactionMode={interactionMode}
         onInteractionModeChange={setInteractionMode}
+        drawTool={drawTool}
+        onDrawToolChange={setDrawTool}
         zoom={zoom}
         onZoomChange={setZoom}
         canUndo={history.past.length > 0}
@@ -501,6 +505,7 @@ export function App() {
             selectedFieldId={selectedFieldId}
             previewMode={previewMode}
             interactionMode={interactionMode}
+            drawTool={drawTool}
             zoom={zoom}
             onUploadFiles={handleUploadFiles}
             onSelectField={setSelectedFieldId}

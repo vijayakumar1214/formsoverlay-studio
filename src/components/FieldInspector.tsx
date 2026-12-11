@@ -174,31 +174,103 @@ export const FieldInspector: React.FC<FieldInspectorProps> = ({
               </div>
             </div>
 
-            {selectedField.type === 'boxed' && (
-              <div className="rounded-md bg-zinc-900 border border-zinc-800 p-2 space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <label className="text-[11px] text-zinc-300">Number of Boxes</label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={80}
-                    value={selectedField.boxCount}
-                    onChange={(e) =>
-                      onUpdateField(selectedField.id, {
-                        boxCount: Math.max(1, Number(e.target.value) || 1),
-                      })
-                    }
-                    className="w-16 bg-zinc-950 border border-zinc-700 rounded px-2 py-1 text-xs text-white font-mono text-right focus:outline-none focus:border-violet-500"
-                  />
+            {/* Separate Option: Fill Characters Inside Each Box */}
+            <div className="rounded-md bg-zinc-900 border border-zinc-800 p-2 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="block text-[11px] font-medium text-zinc-200">
+                    Fill Characters Inside Boxes
+                  </span>
+                  <span className="block text-[10px] text-zinc-500">
+                    Monospace grid alignment (1 char per cell)
+                  </span>
                 </div>
-                {computed?.letterSpacingCqw !== undefined && (
-                  <p className="text-[10px] text-zinc-400 font-mono">
-                    Auto spacing: {computed.letterSpacingCqw.toFixed(3)}cqw (pitch{' '}
-                    {(selectedField.width / Math.max(1, selectedField.boxCount)).toFixed(3)}%)
-                  </p>
-                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const enableBoxed = selectedField.type !== 'boxed';
+                    const nextType: FieldType = enableBoxed ? 'boxed' : 'text';
+                    const estimatedBoxes = Math.max(1, Math.round(selectedField.width / 1.85));
+                    onUpdateField(selectedField.id, {
+                      type: nextType,
+                      boxCount: enableBoxed ? selectedField.boxCount || estimatedBoxes : selectedField.boxCount,
+                      sampleValue:
+                        selectedField.sampleValue === '✔'
+                          ? suggestSampleValue(selectedField.label, selectedField.key, nextType)
+                          : selectedField.sampleValue,
+                    });
+                  }}
+                  className={`px-2 py-1 rounded text-[11px] font-semibold cursor-pointer transition-all shrink-0 ${
+                    selectedField.type === 'boxed'
+                      ? 'bg-fuchsia-600 text-white shadow-sm'
+                      : 'bg-zinc-800 text-zinc-400 hover:text-zinc-100 border border-zinc-700'
+                  }`}
+                >
+                  {selectedField.type === 'boxed' ? 'ON' : 'OFF'}
+                </button>
               </div>
-            )}
+
+              {selectedField.type === 'boxed' && (
+                <>
+                  <div className="flex items-center justify-between gap-2 pt-1 border-t border-zinc-800/80">
+                    <label className="text-[11px] text-zinc-300">Number of Boxes</label>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onUpdateField(selectedField.id, {
+                            boxCount: Math.max(1, selectedField.boxCount - 1),
+                          })
+                        }
+                        className="w-6 h-6 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 text-xs text-zinc-200 cursor-pointer"
+                      >
+                        −
+                      </button>
+                      <input
+                        type="number"
+                        min={1}
+                        max={80}
+                        value={selectedField.boxCount}
+                        onChange={(e) =>
+                          onUpdateField(selectedField.id, {
+                            boxCount: Math.max(1, Number(e.target.value) || 1),
+                          })
+                        }
+                        className="w-14 bg-zinc-950 border border-zinc-700 rounded px-1.5 py-1 text-xs text-white font-mono text-center focus:outline-none focus:border-fuchsia-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onUpdateField(selectedField.id, {
+                            boxCount: Math.min(80, selectedField.boxCount + 1),
+                          })
+                        }
+                        className="w-6 h-6 rounded bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 text-xs text-zinc-200 cursor-pointer"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
+                  {computed?.letterSpacingCqw !== undefined && (
+                    <div className="flex items-center justify-between text-[10px] font-mono">
+                      <span className="text-zinc-400">
+                        Spacing: {computed.letterSpacingCqw.toFixed(3)}cqw • Pitch{' '}
+                        {(selectedField.width / Math.max(1, selectedField.boxCount)).toFixed(2)}%
+                      </span>
+                      <span
+                        className={
+                          selectedField.sampleValue.length > selectedField.boxCount
+                            ? 'text-amber-400'
+                            : 'text-teal-400'
+                        }
+                      >
+                        {selectedField.sampleValue.length}/{selectedField.boxCount}
+                      </span>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
 
             <div className="grid grid-cols-2 gap-2">
               <div>

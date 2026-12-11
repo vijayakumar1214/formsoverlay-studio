@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  CheckSquare,
   Code2,
   Crop,
   Download,
@@ -7,6 +8,7 @@ import {
   FileArchive,
   FileJson,
   FolderOpen,
+  Grid,
   Hand,
   ImagePlus,
   MoreHorizontal,
@@ -19,7 +21,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import type { InteractionMode, PreviewMode } from '../types';
+import type { DrawTool, InteractionMode, PreviewMode } from '../types';
 
 interface ToolbarProps {
   title: string;
@@ -30,6 +32,8 @@ interface ToolbarProps {
   onPreviewModeChange: (mode: PreviewMode) => void;
   interactionMode: InteractionMode;
   onInteractionModeChange: (mode: InteractionMode) => void;
+  drawTool: DrawTool;
+  onDrawToolChange: (tool: DrawTool) => void;
   zoom: number;
   onZoomChange: (zoom: number) => void;
   canUndo: boolean;
@@ -54,6 +58,8 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onPreviewModeChange,
   interactionMode,
   onInteractionModeChange,
+  drawTool,
+  onDrawToolChange,
   zoom,
   onZoomChange,
   canUndo,
@@ -106,7 +112,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           value={title}
           onChange={(e) => onTitleChange(e.target.value)}
           placeholder="Form Name"
-          className="w-24 sm:w-32 xl:w-36 bg-zinc-900 border border-zinc-800 rounded-md px-2 py-1 text-xs font-medium text-zinc-100 focus:outline-none focus:border-violet-500 transition-colors"
+          className="w-20 sm:w-28 xl:w-32 bg-zinc-900 border border-zinc-800 rounded-md px-2 py-1 text-xs font-medium text-zinc-100 focus:outline-none focus:border-violet-500 transition-colors"
         />
       </div>
 
@@ -159,20 +165,55 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         </button>
       </div>
 
-      {/* Crop / Scroll Mode */}
+      {/* Crop / Char Boxes / Tick / Scroll Mode */}
       <div className="flex items-center bg-zinc-900 rounded-md p-0.5 border border-zinc-800">
         <button
           type="button"
-          onClick={() => onInteractionModeChange('draw')}
-          title="Crop / Edit Fields"
+          onClick={() => {
+            onInteractionModeChange('draw');
+            onDrawToolChange('text');
+          }}
+          title="Crop / Text Field (auto-detects small checkboxes)"
           className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
-            interactionMode === 'draw'
+            interactionMode === 'draw' && drawTool === 'text'
               ? 'bg-violet-600 text-white shadow-sm'
               : 'text-zinc-400 hover:text-zinc-100'
           }`}
         >
           <Crop className="w-3 h-3" />
           <span className="hidden sm:inline">Crop</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            onInteractionModeChange('draw');
+            onDrawToolChange('boxed');
+          }}
+          title="Fill Characters Inside Boxes (Character-per-Box Grid)"
+          className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
+            interactionMode === 'draw' && drawTool === 'boxed'
+              ? 'bg-fuchsia-600 text-white shadow-sm'
+              : 'text-zinc-400 hover:text-zinc-100'
+          }`}
+        >
+          <Grid className="w-3 h-3" />
+          <span className="hidden sm:inline">Boxes</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            onInteractionModeChange('draw');
+            onDrawToolChange('checkbox');
+          }}
+          title="Draw Checkbox Tick"
+          className={`inline-flex items-center gap-1 px-1.5 py-1 rounded text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
+            interactionMode === 'draw' && drawTool === 'checkbox'
+              ? 'bg-emerald-600 text-white shadow-sm'
+              : 'text-zinc-400 hover:text-zinc-100'
+          }`}
+        >
+          <CheckSquare className="w-3 h-3" />
+          <span className="hidden 2xl:inline">Tick</span>
         </button>
         <button
           type="button"

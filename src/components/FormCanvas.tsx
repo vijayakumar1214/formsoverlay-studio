@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Sparkles, UploadCloud, X } from 'lucide-react';
-import type { FormPage, InteractionMode, MappedField, PreviewMode } from '../types';
+import { Check, Grid, Sparkles, UploadCloud, X } from 'lucide-react';
+import type { DrawTool, FormPage, InteractionMode, MappedField, PreviewMode } from '../types';
 import { computeFieldStyle } from '../utils/exporter';
 import { formatFieldToken, suggestSampleValue, toSnakeCase } from '../utils/naming';
 
@@ -10,6 +10,7 @@ interface FormCanvasProps {
   selectedFieldId: string | null;
   previewMode: PreviewMode;
   interactionMode: InteractionMode;
+  drawTool: DrawTool;
   zoom: number;
   onUploadFiles: (files: FileList) => void;
   onSelectField: (fieldId: string | null) => void;
@@ -52,6 +53,7 @@ export const FormCanvas: React.FC<FormCanvasProps> = ({
   selectedFieldId,
   previewMode,
   interactionMode,
+  drawTool,
   zoom,
   onUploadFiles,
   onSelectField,
@@ -467,8 +469,19 @@ export const FormCanvas: React.FC<FormCanvasProps> = ({
             }}
             className="absolute border-2 border-dashed border-fuchsia-500 bg-fuchsia-500/20 pointer-events-none z-30"
           >
+            {drawTool === 'boxed' && (
+              <div className="absolute inset-0 flex">
+                {Array.from({ length: Math.max(1, Math.round(drawBox.width / 1.9)) }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className="flex-1 h-full border-r border-dashed border-fuchsia-400/50 last:border-r-0"
+                  />
+                ))}
+              </div>
+            )}
             <span className="absolute -bottom-5 left-0 px-1.5 py-0.5 rounded bg-fuchsia-600 text-white text-[10px] font-mono whitespace-nowrap">
               {drawBox.width.toFixed(1)}% × {drawBox.height.toFixed(1)}%
+              {drawTool === 'boxed' ? ` (~${Math.max(1, Math.round(drawBox.width / 1.9))} boxes)` : ''}
             </span>
           </div>
         )}
@@ -502,6 +515,47 @@ export const FormCanvas: React.FC<FormCanvasProps> = ({
               placeholder="Field name (e.g. Entity PAN)"
               className="w-40 sm:w-52 bg-zinc-800 border border-zinc-700 rounded px-2 py-1 text-xs text-white placeholder:text-zinc-400 focus:outline-none focus:border-violet-400"
             />
+            <button
+              type="button"
+              onPointerDown={(e) => e.preventDefault()}
+              onClick={() => {
+                const nextType = quickField.type === 'boxed' ? 'text' : 'boxed';
+                onUpdateField(
+                  quickField.id,
+                  {
+                    type: nextType,
+                    boxCount: nextType === 'boxed' ? quickField.boxCount || Math.max(1, Math.round(quickField.width / 1.9)) : quickField.boxCount,
+                  },
+                  true
+                );
+              }}
+              className={`inline-flex items-center gap-1 px-1.5 py-1 rounded text-[11px] font-medium cursor-pointer border transition-colors ${
+                quickField.type === 'boxed'
+                  ? 'bg-fuchsia-600 border-fuchsia-500 text-white'
+                  : 'bg-zinc-800 border-zinc-700 text-zinc-300 hover:text-white'
+              }`}
+              title="Fill characters inside individual boxes"
+            >
+              <Grid className="w-3 h-3" />
+              <span>Boxes</span>
+            </button>
+            {quickField.type === 'boxed' && (
+              <input
+                type="number"
+                min={1}
+                max={80}
+                value={quickField.boxCount}
+                onChange={(e) =>
+                  onUpdateField(
+                    quickField.id,
+                    { boxCount: Math.max(1, Number(e.target.value) || 1) },
+                    false
+                  )
+                }
+                title="Number of character boxes"
+                className="w-12 bg-zinc-800 border border-zinc-700 rounded px-1.5 py-1 text-xs font-mono text-white text-center focus:outline-none focus:border-fuchsia-400"
+              />
+            )}
             <button
               type="button"
               onPointerDown={(e) => e.preventDefault()}

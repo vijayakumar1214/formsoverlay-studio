@@ -19,13 +19,19 @@ export function computeFieldStyle(field: MappedField): ComputedFieldStyle {
   if (field.type === 'boxed') {
     const count = Math.max(1, field.boxCount || 1);
     const pitch = field.width / count;
-    const glyphWidth = 0.6 * field.fontSize;
+    const fittedFont =
+      pitch < 0.6 * field.fontSize + 0.12
+        ? Math.min(field.fontSize, Math.max(0.6, Number((pitch / 0.72).toFixed(2))))
+        : field.fontSize;
+    const fittedHeightPct = fittedFont * (210 / 297);
+    const fittedTopPct = field.y + Math.max(0, (field.height - fittedHeightPct) / 2);
+    const glyphWidth = 0.6 * fittedFont;
     const letterSpacingCqw = Math.max(0, pitch - glyphWidth);
     const leftPct = field.x + Math.max(0, (pitch - glyphWidth) / 2);
     return {
-      topPct,
+      topPct: fittedTopPct,
       leftPct,
-      fontSizeCqw: field.fontSize,
+      fontSizeCqw: fittedFont,
       letterSpacingCqw,
       isBoxed: true,
       isBold: field.bold,
@@ -102,8 +108,11 @@ export function generateHtmlTemplate(project: MappingProject, options: HtmlExpor
           const content = options.withSampleData
             ? escapeHtml(field.sampleValue ?? '')
             : escapeHtml(formatFieldToken(field.key, field.isLiteral));
+          const boxAttrs = s.isBoxed
+            ? ` data-boxes="${Math.max(1, field.boxCount || 1)}" data-box-x="${field.x.toFixed(3)}" data-box-y="${field.y.toFixed(3)}" data-box-w="${field.width.toFixed(3)}" data-box-h="${field.height.toFixed(3)}"`
+            : '';
 
-          return `    <div${classes} id="" style="${styles.join('; ')};">\n       <div>${content}</div>\n    </div>`;
+          return `    <div${classes}${boxAttrs} id="" style="${styles.join('; ')};">\n       <div>${content}</div>\n    </div>`;
         })
         .join('\n');
 
@@ -111,6 +120,40 @@ export function generateHtmlTemplate(project: MappingProject, options: HtmlExpor
 ${fieldsMarkup ? fieldsMarkup + '\n' : ''}  </div>`;
     })
     .join('\n\n');
+
+  const boxScript = hasBoxedFields
+    ? `\n<script>
+  document.querySelectorAll('.box[data-boxes]').forEach(function (el) {
+    var inner = el.firstElementChild || el;
+    var text = (inner.textContent || '').trim();
+    if (/^\\$\\{[^}]+\\}$/.test(text)) {
+      el.style.letterSpacing = 'normal';
+      return;
+    }
+    var count = Math.max(1, parseInt(el.getAttribute('data-boxes') || '1', 10));
+    el.style.left = el.getAttribute('data-box-x') + '%';
+    el.style.top = el.getAttribute('data-box-y') + '%';
+    el.style.width = el.getAttribute('data-box-w') + '%';
+    el.style.height = el.getAttribute('data-box-h') + '%';
+    el.style.letterSpacing = 'normal';
+    inner.style.position = 'static';
+    inner.style.width = '100%';
+    inner.style.height = '100%';
+    inner.style.display = 'flex';
+    inner.style.alignItems = 'center';
+    var chars = Array.from(text);
+    inner.textContent = '';
+    for (var i = 0; i < count; i++) {
+      var cell = document.createElement('span');
+      cell.style.flex = '1';
+      cell.style.textAlign = 'center';
+      cell.style.lineHeight = '1';
+      cell.textContent = chars[i] || '';
+      inner.appendChild(cell);
+    }
+  });
+</script>\n`
+    : '';
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -168,7 +211,7 @@ ${fieldsMarkup ? fieldsMarkup + '\n' : ''}  </div>`;
 <body>
 
 ${pagesMarkup}
-
+${boxScript}
 </body>
 </html>
 `;

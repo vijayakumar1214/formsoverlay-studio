@@ -9,6 +9,7 @@ interface FieldInspectorProps {
   selectedField: MappedField | null;
   onSelectField: (fieldId: string) => void;
   onUpdateField: (fieldId: string, patch: Partial<MappedField>, recordHistory?: boolean) => void;
+  onAutoDetectBoxes?: (fieldId: string) => void;
   onDuplicateField: (fieldId: string) => void;
   onDeleteField: (fieldId: string) => void;
 }
@@ -18,6 +19,7 @@ export const FieldInspector: React.FC<FieldInspectorProps> = ({
   selectedField,
   onSelectField,
   onUpdateField,
+  onAutoDetectBoxes,
   onDuplicateField,
   onDeleteField,
 }) => {
@@ -161,6 +163,9 @@ export const FieldInspector: React.FC<FieldInspectorProps> = ({
                                 ? suggestSampleValue(selectedField.label, selectedField.key, nextType)
                                 : selectedField.sampleValue,
                         });
+                        if (nextType === 'boxed') {
+                          onAutoDetectBoxes?.(selectedField.id);
+                        }
                       }}
                       className={`inline-flex items-center justify-center gap-1 py-1 rounded text-[11px] font-medium cursor-pointer transition-all ${
                         active ? 'bg-violet-600 text-white shadow-sm' : 'text-zinc-400 hover:text-zinc-100'
@@ -199,6 +204,9 @@ export const FieldInspector: React.FC<FieldInspectorProps> = ({
                           ? suggestSampleValue(selectedField.label, selectedField.key, nextType)
                           : selectedField.sampleValue,
                     });
+                    if (enableBoxed) {
+                      onAutoDetectBoxes?.(selectedField.id);
+                    }
                   }}
                   className={`px-2 py-1 rounded text-[11px] font-semibold cursor-pointer transition-all shrink-0 ${
                     selectedField.type === 'boxed'
@@ -249,6 +257,16 @@ export const FieldInspector: React.FC<FieldInspectorProps> = ({
                       >
                         +
                       </button>
+                      {onAutoDetectBoxes && (
+                        <button
+                          type="button"
+                          onClick={() => onAutoDetectBoxes(selectedField.id)}
+                          title="Auto-detect box count from printed grid borders"
+                          className="px-1.5 h-6 rounded bg-fuchsia-950/70 hover:bg-fuchsia-900 border border-fuchsia-700/70 text-[10px] font-medium text-fuchsia-200 cursor-pointer"
+                        >
+                          Auto
+                        </button>
+                      )}
                     </div>
                   </div>
                   {computed?.letterSpacingCqw !== undefined && (

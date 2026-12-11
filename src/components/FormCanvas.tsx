@@ -17,6 +17,7 @@ interface FormCanvasProps {
   onCreateField: (rect: { x: number; y: number; width: number; height: number }) => MappedField;
   onSnapshotBeforeDrag: () => void;
   onUpdateField: (fieldId: string, patch: Partial<MappedField>, recordHistory?: boolean) => void;
+  onAutoDetectBoxes?: (fieldId: string) => void;
   onDeleteField: (fieldId: string) => void;
   onZoomChange: (zoom: number) => void;
 }
@@ -60,6 +61,7 @@ export const FormCanvas: React.FC<FormCanvasProps> = ({
   onCreateField,
   onSnapshotBeforeDrag,
   onUpdateField,
+  onAutoDetectBoxes,
   onDeleteField,
   onZoomChange,
 }) => {
@@ -370,34 +372,55 @@ export const FormCanvas: React.FC<FormCanvasProps> = ({
                   {Array.from({ length: field.boxCount }).map((_, idx) => (
                     <div
                       key={idx}
-                      className="flex-1 h-full border-r border-dashed border-violet-500/35 last:border-r-0"
+                      className="flex-1 h-full border-r border-dashed border-fuchsia-500/45 last:border-r-0"
                     />
                   ))}
                 </div>
               )}
 
               {/* Rendered Preview Text */}
-              <div
-                style={{
-                  position: 'absolute',
-                  top: `${relTopPct}%`,
-                  left: `${relLeftPct}%`,
-                  fontSize: `${computed.fontSizeCqw}cqw`,
-                  letterSpacing:
-                    computed.letterSpacingCqw !== undefined
-                      ? `${computed.letterSpacingCqw}cqw`
+              {field.type === 'boxed' && previewMode === 'sample' ? (
+                <div
+                  style={{
+                    fontSize: `${computed.fontSizeCqw}cqw`,
+                    fontFamily: '"Courier New", Courier, monospace',
+                    fontWeight: 'bold',
+                    lineHeight: 1,
+                  }}
+                  className="absolute inset-0 pointer-events-none text-zinc-950 flex items-center"
+                >
+                  {Array.from({ length: Math.max(1, field.boxCount || 1) }).map((_, idx) => (
+                    <span
+                      key={idx}
+                      className="flex-1 h-full flex items-center justify-center overflow-hidden"
+                    >
+                      {Array.from(field.sampleValue || '')[idx] ?? ''}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: `${relTopPct}%`,
+                    left: `${computed.isBoxed && previewMode === 'tags' ? 0.8 : relLeftPct}%`,
+                    fontSize: `${computed.fontSizeCqw}cqw`,
+                    letterSpacing:
+                      computed.letterSpacingCqw !== undefined && previewMode !== 'tags'
+                        ? `${computed.letterSpacingCqw}cqw`
+                        : undefined,
+                    fontFamily: computed.isBoxed
+                      ? '"Courier New", Courier, monospace'
                       : undefined,
-                  fontFamily: computed.isBoxed
-                    ? '"Courier New", Courier, monospace'
-                    : undefined,
-                  fontWeight: computed.isBoxed || computed.isBold ? 'bold' : undefined,
-                  lineHeight: 1,
-                  whiteSpace: 'nowrap',
-                }}
-                className="pointer-events-none text-zinc-950"
-              >
-                {displayText}
-              </div>
+                    fontWeight: computed.isBoxed || computed.isBold ? 'bold' : undefined,
+                    lineHeight: 1,
+                    whiteSpace: 'nowrap',
+                  }}
+                  className="pointer-events-none text-zinc-950"
+                >
+                  {displayText}
+                </div>
+              )}
 
               {/* Tiny label pill on hover / select */}
               <span
@@ -524,10 +547,13 @@ export const FormCanvas: React.FC<FormCanvasProps> = ({
                   quickField.id,
                   {
                     type: nextType,
-                    boxCount: nextType === 'boxed' ? quickField.boxCount || Math.max(1, Math.round(quickField.width / 1.9)) : quickField.boxCount,
+                    boxCount: nextType === 'boxed' ? quickField.boxCount || Math.max(1, Math.round(quickField.width / 1.85)) : quickField.boxCount,
                   },
                   true
                 );
+                if (nextType === 'boxed') {
+                  onAutoDetectBoxes?.(quickField.id);
+                }
               }}
               className={`inline-flex items-center gap-1 px-1.5 py-1 rounded text-[11px] font-medium cursor-pointer border transition-colors ${
                 quickField.type === 'boxed'

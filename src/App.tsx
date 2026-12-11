@@ -22,6 +22,7 @@ import {
   generateSampleJson,
 } from './utils/exporter';
 import { loadUploadedFiles, parseSavedProjectFile } from './utils/fileLoader';
+import { detectBoxCountFromPage, estimateBoxCount } from './utils/boxDetector';
 import { suggestSampleValue, toSnakeCase } from './utils/naming';
 
 function uid(prefix: string): string {
@@ -249,7 +250,7 @@ export function App() {
         height: rect.height,
         fontSize: 1.35,
         bold: false,
-        boxCount: Math.max(1, Math.round(rect.width / 1.9)),
+        boxCount: estimateBoxCount(rect.width),
         sampleValue: suggestSampleValue(defaultLabel, defaultKey, fieldType),
       };
 
@@ -259,6 +260,17 @@ export function App() {
       }));
       setSelectedFieldId(created.id);
       setStatusMessage(`Mapped "${defaultLabel}" (${formatShortType(fieldType)}).`);
+      if (fieldType === 'boxed' && activePage) {
+        void detectBoxCountFromPage(activePage, rect).then((detected) => {
+          commitProject(
+            (prev) => ({
+              ...prev,
+              fields: prev.fields.map((f) => (f.id === created.id ? { ...f, boxCount: detected } : f)),
+            }),
+            false
+          );
+        });
+      }
       return created;
     },
     [activePage, commitProject, drawTool, project.fields]
@@ -275,6 +287,25 @@ export function App() {
       );
     },
     [commitProject]
+  );
+
+  const handleAutoDetectBoxes = useCallback(
+    (fieldId: string) => {
+      const target = project.fields.find((f) => f.id === fieldId);
+      const page = project.pages.find((p) => p.id === target?.pageId) ?? activePage;
+      if (!target || !page) return;
+      void detectBoxCountFromPage(page, target).then((detected) => {
+        commitProject(
+          (prev) => ({
+            ...prev,
+            fields: prev.fields.map((f) => (f.id === fieldId ? { ...f, boxCount: detected } : f)),
+          }),
+          false
+        );
+        setStatusMessage(`Detected ${detected} box(es) for "${target.label || target.key}".`);
+      });
+    },
+    [activePage, commitProject, project.fields, project.pages]
   );
 
   const handleDeleteField = useCallback(
@@ -512,6 +543,7 @@ export function App() {
             onCreateField={handleCreateField}
             onSnapshotBeforeDrag={handleSnapshotBeforeDrag}
             onUpdateField={handleUpdateField}
+            onAutoDetectBoxes={handleAutoDetectBoxes}
             onDeleteField={handleDeleteField}
             onZoomChange={setZoom}
           />
@@ -523,6 +555,7 @@ export function App() {
             selectedField={selectedField}
             onSelectField={setSelectedFieldId}
             onUpdateField={handleUpdateField}
+            onAutoDetectBoxes={handleAutoDetectBoxes}
             onDuplicateField={handleDuplicateField}
             onDeleteField={handleDeleteField}
           />

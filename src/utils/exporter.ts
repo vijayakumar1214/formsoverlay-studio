@@ -1,6 +1,10 @@
-import JSZip from 'jszip';
-import type { MappedField, MappingProject, SavedProjectPayload } from '../types';
-import { formatFieldToken, toSnakeCase } from './naming';
+import JSZip from "jszip";
+import type {
+  MappedField,
+  MappingProject,
+  SavedProjectPayload,
+} from "../types";
+import { formatFieldToken, toSnakeCase } from "./naming";
 
 export interface ComputedFieldStyle {
   topPct: number;
@@ -16,15 +20,19 @@ export function computeFieldStyle(field: MappedField): ComputedFieldStyle {
   const fontHeightPct = field.fontSize * (210 / 297);
   const topPct = field.y + Math.max(0, (field.height - fontHeightPct) / 2);
 
-  if (field.type === 'boxed') {
+  if (field.type === "boxed") {
     const count = Math.max(1, field.boxCount || 1);
     const pitch = field.width / count;
     const fittedFont =
       pitch < 0.6 * field.fontSize + 0.12
-        ? Math.min(field.fontSize, Math.max(0.6, Number((pitch / 0.72).toFixed(2))))
+        ? Math.min(
+            field.fontSize,
+            Math.max(0.6, Number((pitch / 0.72).toFixed(2))),
+          )
         : field.fontSize;
     const fittedHeightPct = fittedFont * (210 / 297);
-    const fittedTopPct = field.y + Math.max(0, (field.height - fittedHeightPct) / 2);
+    const fittedTopPct =
+      field.y + Math.max(0, (field.height - fittedHeightPct) / 2);
     const glyphWidth = 0.6 * fittedFont;
     const letterSpacingCqw = Math.max(0, pitch - glyphWidth);
     const leftPct = field.x + Math.max(0, (pitch - glyphWidth) / 2);
@@ -38,7 +46,7 @@ export function computeFieldStyle(field: MappedField): ComputedFieldStyle {
     };
   }
 
-  if (field.type === 'checkbox') {
+  if (field.type === "checkbox") {
     return {
       topPct,
       leftPct: field.x + field.width * 0.16,
@@ -64,36 +72,39 @@ export interface HtmlExportOptions {
 
 function escapeHtml(text: string): string {
   return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
-export function generateHtmlTemplate(project: MappingProject, options: HtmlExportOptions): string {
-  const hasSlipPages = project.pages.some((p) => p.fitMode === 'contain');
-  const hasBoxedFields = project.fields.some((f) => f.type === 'boxed');
+export function generateHtmlTemplate(
+  project: MappingProject,
+  options: HtmlExportOptions,
+): string {
+  const hasSlipPages = project.pages.some((p) => p.fitMode === "contain");
+  const hasBoxedFields = project.fields.some((f) => f.type === "boxed");
 
   const slipCss = hasSlipPages
     ? `\n  .page.slip {\n    background-size: contain;\n    background-position: center;\n  }`
-    : '';
+    : "";
   const slipPrintCss = hasSlipPages
     ? `\n    .page.slip {\n      background-size: contain;\n      background-position: center;\n    }`
-    : '';
+    : "";
   const boxCss = hasBoxedFields
     ? `\n  .box {\n    font-family: "Courier New", Courier, monospace;\n    font-weight: bold;\n  }`
-    : '';
+    : "";
 
   const pagesMarkup = project.pages
     .map((page) => {
       const bgSrc = options.embedImages ? page.dataUrl : `./${page.fileName}`;
-      const pageClass = page.fitMode === 'contain' ? 'page slip' : 'page';
+      const pageClass = page.fitMode === "contain" ? "page slip" : "page";
       const pageFields = project.fields.filter((f) => f.pageId === page.id);
 
       const fieldsMarkup = pageFields
         .map((field) => {
           const s = computeFieldStyle(field);
-          const classes = s.isBoxed ? ' class="box"' : '';
+          const classes = s.isBoxed ? ' class="box"' : "";
           const styles = [
             `top: ${s.topPct.toFixed(2)}%`,
             `left: ${s.leftPct.toFixed(2)}%`,
@@ -103,23 +114,23 @@ export function generateHtmlTemplate(project: MappingProject, options: HtmlExpor
             styles.push(`letter-spacing: ${s.letterSpacingCqw.toFixed(3)}cqw`);
           }
           if (s.isBold && !s.isBoxed) {
-            styles.push('font-weight: bold');
+            styles.push("font-weight: bold");
           }
           const content = options.withSampleData
-            ? escapeHtml(field.sampleValue ?? '')
+            ? escapeHtml(field.sampleValue ?? "")
             : escapeHtml(formatFieldToken(field.key, field.isLiteral));
           const boxAttrs = s.isBoxed
             ? ` data-boxes="${Math.max(1, field.boxCount || 1)}" data-box-x="${field.x.toFixed(3)}" data-box-y="${field.y.toFixed(3)}" data-box-w="${field.width.toFixed(3)}" data-box-h="${field.height.toFixed(3)}"`
-            : '';
+            : "";
 
-          return `    <div${classes}${boxAttrs} id="" style="${styles.join('; ')};">\n       <div>${content}</div>\n    </div>`;
+          return `    <div${classes}${boxAttrs} id="" style="${styles.join("; ")};">\n       <div>${content}</div>\n    </div>`;
         })
-        .join('\n');
+        .join("\n");
 
       return `  <div class="${pageClass}" style="background-image: url('${bgSrc}');">
-${fieldsMarkup ? fieldsMarkup + '\n' : ''}  </div>`;
+${fieldsMarkup ? fieldsMarkup + "\n" : ""}  </div>`;
     })
-    .join('\n\n');
+    .join("\n\n");
 
   const boxScript = hasBoxedFields
     ? `\n<script>
@@ -153,12 +164,12 @@ ${fieldsMarkup ? fieldsMarkup + '\n' : ''}  </div>`;
     }
   });
 </script>\n`
-    : '';
+    : "";
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-          <title>${escapeHtml(project.title || 'MappedForm')}</title>
+          <title>${escapeHtml(project.title || "MappedForm")}</title>
           <meta charset="UTF-8" />
           <style type="text/css">
   @page {
@@ -217,7 +228,9 @@ ${boxScript}
 `;
 }
 
-export function generateSampleJson(project: MappingProject): Record<string, string> {
+export function generateSampleJson(
+  project: MappingProject,
+): Record<string, string> {
   const result: Record<string, string> = {};
   for (const field of project.fields) {
     if (field.isLiteral) continue;
@@ -230,10 +243,14 @@ export function generateSampleJson(project: MappingProject): Record<string, stri
   return result;
 }
 
-export function downloadTextFile(filename: string, content: string, mime = 'text/plain;charset=utf-8'): void {
+export function downloadTextFile(
+  filename: string,
+  content: string,
+  mime = "text/plain;charset=utf-8",
+): void {
   const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
+  const a = document.createElement("a");
   a.href = url;
   a.download = filename;
   a.click();
@@ -241,9 +258,9 @@ export function downloadTextFile(filename: string, content: string, mime = 'text
 }
 
 function dataUrlToBlob(dataUrl: string): Blob {
-  const [header, base64] = dataUrl.split(',');
+  const [header, base64] = dataUrl.split(",");
   const mimeMatch = header.match(/data:(.*?);/);
-  const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+  const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
   const binary = atob(base64);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i += 1) {
@@ -252,15 +269,17 @@ function dataUrlToBlob(dataUrl: string): Blob {
   return new Blob([bytes], { type: mime });
 }
 
-export async function downloadZipBundle(project: MappingProject): Promise<void> {
+export async function downloadZipBundle(
+  project: MappingProject,
+): Promise<void> {
   const zip = new JSZip();
-  const baseName = toSnakeCase(project.title) || 'mapped_form';
+  const baseName = toSnakeCase(project.title) || "mapped_form";
 
   const html = generateHtmlTemplate(project, { embedImages: false });
   zip.file(`${baseName}.html`, html);
 
   const sampleJson = JSON.stringify(generateSampleJson(project), null, 2);
-  zip.file('sample-data.json', sampleJson);
+  zip.file("sample-data.json", sampleJson);
 
   const savedProject: SavedProjectPayload = {
     version: 1,
@@ -274,9 +293,9 @@ export async function downloadZipBundle(project: MappingProject): Promise<void> 
     zip.file(page.fileName, dataUrlToBlob(page.dataUrl));
   }
 
-  const blob = await zip.generateAsync({ type: 'blob' });
+  const blob = await zip.generateAsync({ type: "blob" });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
+  const a = document.createElement("a");
   a.href = url;
   a.download = `${baseName}_bundle.zip`;
   a.click();

@@ -11,10 +11,10 @@ import {
   Grid,
   Hand,
   ImagePlus,
+  LayoutGrid,
   MoreHorizontal,
   Redo2,
   Save,
-  Sparkles,
   Tag,
   Trash2,
   Undo2,
@@ -47,6 +47,7 @@ interface ToolbarProps {
   onDownloadZip: () => void;
   onDownloadSampleJson: () => void;
   onSaveProject: () => void;
+  onOpenLegal?: (kind: 'privacy' | 'terms') => void;
 }
 
 export const Toolbar: React.FC<ToolbarProps> = ({
@@ -73,6 +74,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onDownloadZip,
   onDownloadSampleJson,
   onSaveProject,
+  onOpenLegal,
 }) => {
   const uploadInputRef = useRef<HTMLInputElement>(null);
   const projectInputRef = useRef<HTMLInputElement>(null);
@@ -103,16 +105,16 @@ export const Toolbar: React.FC<ToolbarProps> = ({
       <div className="flex items-center gap-2 pr-2 border-r border-zinc-800">
         <div
           title="FormOverlay Studio"
-          className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 via-fuchsia-500 to-amber-500 flex items-center justify-center font-bold text-xs text-white shadow-md shadow-violet-500/20 shrink-0"
+          className="w-7 h-7 rounded-md bg-teal-600 flex items-center justify-center font-bold text-xs text-white shrink-0"
         >
-          <Sparkles className="w-3.5 h-3.5" />
+          <LayoutGrid className="w-3.5 h-3.5" />
         </div>
         <input
           type="text"
           value={title}
           onChange={(e) => onTitleChange(e.target.value)}
           placeholder="Form Name"
-          className="w-20 sm:w-28 xl:w-32 bg-zinc-900 border border-zinc-800 rounded-md px-2 py-1 text-xs font-medium text-zinc-100 focus:outline-none focus:border-violet-500 transition-colors"
+          className="w-20 sm:w-28 xl:w-32 bg-zinc-900 border border-zinc-800 rounded-md px-2 py-1 text-xs font-medium text-zinc-100 focus:outline-none focus:border-teal-500 transition-colors"
         />
       </div>
 
@@ -134,7 +136,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         <button
           type="button"
           onClick={() => uploadInputRef.current?.click()}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 active:scale-95 text-white text-xs font-medium shadow-sm shadow-violet-500/20 transition-all cursor-pointer whitespace-nowrap"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-teal-600 hover:bg-teal-500 text-white text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
         >
           <ImagePlus className="w-3.5 h-3.5" />
           <span className="hidden 2xl:inline">Upload Form / PDF</span>
@@ -158,7 +160,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           type="button"
           onClick={() => projectInputRef.current?.click()}
           title="Load saved .mapping.json project"
-          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 active:scale-95 text-zinc-200 border border-zinc-800 text-xs transition-all cursor-pointer whitespace-nowrap"
+          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 text-xs transition-colors cursor-pointer whitespace-nowrap"
         >
           <FolderOpen className="w-3.5 h-3.5 text-amber-400" />
           <span className="hidden md:inline">Load</span>
@@ -174,9 +176,9 @@ export const Toolbar: React.FC<ToolbarProps> = ({
             onDrawToolChange('text');
           }}
           title="Crop / Text Field (auto-detects small checkboxes)"
-          className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
+          className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
             interactionMode === 'draw' && drawTool === 'text'
-              ? 'bg-violet-600 text-white shadow-sm'
+              ? 'bg-teal-600 text-white'
               : 'text-zinc-400 hover:text-zinc-100'
           }`}
         >
@@ -190,9 +192,9 @@ export const Toolbar: React.FC<ToolbarProps> = ({
             onDrawToolChange('boxed');
           }}
           title="Fill Characters Inside Boxes (Character-per-Box Grid)"
-          className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
+          className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
             interactionMode === 'draw' && drawTool === 'boxed'
-              ? 'bg-fuchsia-600 text-white shadow-sm'
+              ? 'bg-sky-600 text-white'
               : 'text-zinc-400 hover:text-zinc-100'
           }`}
         >
@@ -206,9 +208,9 @@ export const Toolbar: React.FC<ToolbarProps> = ({
             onDrawToolChange('checkbox');
           }}
           title="Draw Checkbox Tick"
-          className={`inline-flex items-center gap-1 px-1.5 py-1 rounded text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
+          className={`inline-flex items-center gap-1 px-1.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
             interactionMode === 'draw' && drawTool === 'checkbox'
-              ? 'bg-emerald-600 text-white shadow-sm'
+              ? 'bg-emerald-600 text-white'
               : 'text-zinc-400 hover:text-zinc-100'
           }`}
         >
@@ -219,9 +221,9 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           type="button"
           onClick={() => onInteractionModeChange('pan')}
           title="Scroll / Pan Form (Touch Friendly)"
-          className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
+          className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
             interactionMode === 'pan'
-              ? 'bg-amber-600 text-white shadow-sm'
+              ? 'bg-amber-600 text-white'
               : 'text-zinc-400 hover:text-zinc-100'
           }`}
         >
@@ -241,7 +243,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
               : 'text-zinc-400 hover:text-zinc-100'
           }`}
         >
-          <Tag className="w-3 h-3 text-violet-300" />
+          <Tag className="w-3 h-3 text-teal-400" />
           <span className="hidden sm:inline">Tags</span>
         </button>
         <button
@@ -265,7 +267,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           onClick={onUndo}
           disabled={!canUndo}
           title="Undo (Ctrl+Z)"
-          className="p-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 active:scale-95 disabled:opacity-35 disabled:pointer-events-none text-zinc-200 border border-zinc-800 transition-all cursor-pointer"
+          className="p-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 disabled:opacity-35 disabled:pointer-events-none text-zinc-200 border border-zinc-800 transition-colors cursor-pointer"
         >
           <Undo2 className="w-3.5 h-3.5" />
         </button>
@@ -274,7 +276,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           onClick={onRedo}
           disabled={!canRedo}
           title="Redo (Ctrl+Y)"
-          className="p-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 active:scale-95 disabled:opacity-35 disabled:pointer-events-none text-zinc-200 border border-zinc-800 transition-all cursor-pointer"
+          className="p-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 disabled:opacity-35 disabled:pointer-events-none text-zinc-200 border border-zinc-800 transition-colors cursor-pointer"
         >
           <Redo2 className="w-3.5 h-3.5" />
         </button>
@@ -285,7 +287,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         <button
           type="button"
           onClick={() => onZoomChange(Math.max(50, zoom - 15))}
-          className="p-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 active:scale-95 text-zinc-200 border border-zinc-800 transition-all cursor-pointer"
+          className="p-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition-colors cursor-pointer"
           title="Zoom Out"
         >
           <ZoomOut className="w-3.5 h-3.5" />
@@ -301,7 +303,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         <button
           type="button"
           onClick={() => onZoomChange(Math.min(250, zoom + 15))}
-          className="p-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 active:scale-95 text-zinc-200 border border-zinc-800 transition-all cursor-pointer"
+          className="p-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-800 transition-colors cursor-pointer"
           title="Zoom In"
         >
           <ZoomIn className="w-3.5 h-3.5" />
@@ -315,7 +317,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           disabled={!hasPages}
           onClick={onSaveProject}
           title="Save editable project file (.mapping.json)"
-          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 active:scale-95 disabled:opacity-35 disabled:pointer-events-none text-zinc-200 border border-zinc-800 text-xs transition-all cursor-pointer whitespace-nowrap"
+          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 disabled:opacity-35 disabled:pointer-events-none text-zinc-200 border border-zinc-800 text-xs transition-colors cursor-pointer whitespace-nowrap"
         >
           <Save className="w-3.5 h-3.5 text-amber-400" />
           <span className="hidden xl:inline">Save</span>
@@ -325,9 +327,9 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           disabled={!hasPages}
           onClick={onOpenCodeModal}
           title="Inspect HTML / JSON code"
-          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 active:scale-95 disabled:opacity-35 disabled:pointer-events-none text-zinc-200 border border-zinc-800 text-xs transition-all cursor-pointer whitespace-nowrap"
+          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 disabled:opacity-35 disabled:pointer-events-none text-zinc-200 border border-zinc-800 text-xs transition-colors cursor-pointer whitespace-nowrap"
         >
-          <Code2 className="w-3.5 h-3.5 text-violet-400" />
+          <Code2 className="w-3.5 h-3.5 text-sky-400" />
           <span>Code</span>
         </button>
         <button
@@ -335,7 +337,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           disabled={!hasPages}
           onClick={onDownloadSampleJson}
           title="Download sample-data.json"
-          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 active:scale-95 disabled:opacity-35 disabled:pointer-events-none text-zinc-200 border border-zinc-800 text-xs transition-all cursor-pointer whitespace-nowrap"
+          className="inline-flex items-center gap-1 px-2 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 disabled:opacity-35 disabled:pointer-events-none text-zinc-200 border border-zinc-800 text-xs transition-colors cursor-pointer whitespace-nowrap"
         >
           <FileJson className="w-3.5 h-3.5 text-teal-400" />
           <span>JSON</span>
@@ -344,7 +346,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           type="button"
           disabled={!hasPages}
           onClick={onDownloadHtml}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 active:scale-95 disabled:opacity-35 disabled:pointer-events-none text-white text-xs font-medium transition-all cursor-pointer whitespace-nowrap"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-sky-600 hover:bg-sky-500 disabled:opacity-35 disabled:pointer-events-none text-white text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
         >
           <Download className="w-3.5 h-3.5" />
           <span>HTML</span>
@@ -354,7 +356,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           disabled={!hasPages}
           onClick={onDownloadZip}
           title="Download HTML + Background Images + sample-data.json + Project JSON"
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 active:scale-95 disabled:opacity-35 disabled:pointer-events-none text-white text-xs font-medium transition-all cursor-pointer whitespace-nowrap"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 disabled:opacity-35 disabled:pointer-events-none text-white text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
         >
           <FileArchive className="w-3.5 h-3.5" />
           <span>ZIP</span>
@@ -367,7 +369,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           type="button"
           disabled={!hasPages}
           onClick={onDownloadHtml}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 disabled:opacity-35 text-white text-xs font-medium cursor-pointer"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-sky-600 hover:bg-sky-500 disabled:opacity-35 text-white text-xs font-medium cursor-pointer"
         >
           <Download className="w-3.5 h-3.5" />
           HTML
@@ -383,7 +385,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
 
         {mobileMenuOpen && (
           <div
-            className="animate-pop-in absolute right-0 top-10 w-56 rounded-xl bg-zinc-900 border border-zinc-700 shadow-2xl p-2 space-y-1 z-50"
+            className="absolute right-0 top-10 w-56 rounded-lg bg-zinc-900 border border-zinc-700 shadow-2xl p-2 space-y-1 z-50"
           >
             <div className="flex items-center justify-between gap-1 pb-1.5 mb-1 border-b border-zinc-800">
               <button
@@ -459,7 +461,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
               }}
               className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded hover:bg-zinc-800 text-xs text-zinc-200 disabled:opacity-40"
             >
-              <Code2 className="w-3.5 h-3.5 text-violet-400" />
+              <Code2 className="w-3.5 h-3.5 text-sky-400" />
               View Code
             </button>
             <button
@@ -486,6 +488,30 @@ export const Toolbar: React.FC<ToolbarProps> = ({
               <Trash2 className="w-3.5 h-3.5" />
               Clear All Pages
             </button>
+            {onOpenLegal && (
+              <div className="flex items-center justify-between gap-2 border-t border-zinc-800 pt-2 px-2.5 text-[11px] text-zinc-400">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onOpenLegal('privacy');
+                  }}
+                  className="hover:text-zinc-200 cursor-pointer"
+                >
+                  Privacy Policy
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onOpenLegal('terms');
+                  }}
+                  className="hover:text-zinc-200 cursor-pointer"
+                >
+                  Terms
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>

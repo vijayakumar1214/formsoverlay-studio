@@ -47,7 +47,7 @@ export const FieldInspector: React.FC<FieldInspectorProps> = ({
                 type="button"
                 onClick={() => onDuplicateField(selectedField.id)}
                 title="Duplicate field"
-                className="p-1 rounded-md bg-zinc-900 hover:bg-zinc-800 active:scale-95 text-zinc-300 border border-zinc-800 transition-all cursor-pointer"
+                className="p-1 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition-colors cursor-pointer"
               >
                 <Copy className="w-3.5 h-3.5" />
               </button>
@@ -55,7 +55,7 @@ export const FieldInspector: React.FC<FieldInspectorProps> = ({
                 type="button"
                 onClick={() => onDeleteField(selectedField.id)}
                 title="Delete field (Del)"
-                className="p-1 rounded-md bg-zinc-900 hover:bg-rose-600 active:scale-95 text-zinc-300 hover:text-white border border-zinc-800 transition-all cursor-pointer"
+                className="p-1 rounded-md bg-zinc-900 hover:bg-rose-600 text-zinc-300 hover:text-white border border-zinc-800 transition-colors cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -68,7 +68,7 @@ export const FieldInspector: React.FC<FieldInspectorProps> = ({
             Draw a rectangle on the form or click an existing field to configure it.
           </div>
         ) : (
-          <div className="space-y-3 animate-pop-in">
+          <div className="space-y-3">
             <div>
               <label className="block text-[11px] text-zinc-400 mb-1">Entity / Field Name</label>
               <input
@@ -95,7 +95,7 @@ export const FieldInspector: React.FC<FieldInspectorProps> = ({
                   });
                 }}
                 placeholder="e.g. Entity Name"
-                className="w-full bg-zinc-900 border border-zinc-700 rounded-md px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-violet-500"
+                className="w-full bg-zinc-900 border border-zinc-700 rounded-md px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-teal-500"
               />
             </div>
 
@@ -124,7 +124,7 @@ export const FieldInspector: React.FC<FieldInspectorProps> = ({
                     key: selectedField.isLiteral ? e.target.value : toSnakeCase(e.target.value),
                   })
                 }
-                className="w-full bg-zinc-900 border border-zinc-700 rounded-md px-2.5 py-1.5 text-xs font-mono text-violet-300 focus:outline-none focus:border-violet-500"
+                className="w-full bg-zinc-900 border border-zinc-700 rounded-md px-2.5 py-1.5 text-xs font-mono text-teal-300 focus:outline-none focus:border-teal-500"
               />
               <p className="mt-1 text-[10px] text-zinc-500 font-mono truncate">
                 Output: {formatFieldToken(selectedField.key, selectedField.isLiteral)}
@@ -167,8 +167,8 @@ export const FieldInspector: React.FC<FieldInspectorProps> = ({
                           onAutoDetectBoxes?.(selectedField.id);
                         }
                       }}
-                      className={`inline-flex items-center justify-center gap-1 py-1 rounded text-[11px] font-medium cursor-pointer transition-all ${
-                        active ? 'bg-violet-600 text-white shadow-sm' : 'text-zinc-400 hover:text-zinc-100'
+                      className={`inline-flex items-center justify-center gap-1 py-1 rounded text-[11px] font-medium cursor-pointer transition-colors ${
+                        active ? 'bg-teal-600 text-white' : 'text-zinc-400 hover:text-zinc-100'
                       }`}
                     >
                       <Icon className="w-3 h-3" />
@@ -208,9 +208,9 @@ export const FieldInspector: React.FC<FieldInspectorProps> = ({
                       onAutoDetectBoxes?.(selectedField.id);
                     }
                   }}
-                  className={`px-2 py-1 rounded text-[11px] font-semibold cursor-pointer transition-all shrink-0 ${
+                  className={`px-2 py-1 rounded text-[11px] font-semibold cursor-pointer transition-colors shrink-0 ${
                     selectedField.type === 'boxed'
-                      ? 'bg-fuchsia-600 text-white shadow-sm'
+                      ? 'bg-sky-600 text-white'
                       : 'bg-zinc-800 text-zinc-400 hover:text-zinc-100 border border-zinc-700'
                   }`}
                 >
@@ -244,7 +244,7 @@ export const FieldInspector: React.FC<FieldInspectorProps> = ({
                             boxCount: Math.max(1, Number(e.target.value) || 1),
                           })
                         }
-                        className="w-14 bg-zinc-950 border border-zinc-700 rounded px-1.5 py-1 text-xs text-white font-mono text-center focus:outline-none focus:border-fuchsia-500"
+                        className="w-14 bg-zinc-950 border border-zinc-700 rounded px-1.5 py-1 text-xs text-white font-mono text-center focus:outline-none focus:border-sky-500"
                       />
                       <button
                         type="button"
@@ -262,7 +262,7 @@ export const FieldInspector: React.FC<FieldInspectorProps> = ({
                           type="button"
                           onClick={() => onAutoDetectBoxes(selectedField.id)}
                           title="Auto-detect box count from printed grid borders"
-                          className="px-1.5 h-6 rounded bg-fuchsia-950/70 hover:bg-fuchsia-900 border border-fuchsia-700/70 text-[10px] font-medium text-fuchsia-200 cursor-pointer"
+                          className="px-1.5 h-6 rounded bg-sky-950/70 hover:bg-sky-900 border border-sky-700/70 text-[10px] font-medium text-sky-200 cursor-pointer"
                         >
                           Auto
                         </button>
@@ -272,7 +272,7 @@ export const FieldInspector: React.FC<FieldInspectorProps> = ({
                   {computed?.letterSpacingCqw !== undefined && (
                     <div className="flex items-center justify-between text-[10px] font-mono">
                       <span className="text-zinc-400">
-                        Spacing: {computed.letterSpacingCqw.toFixed(3)}cqw • Pitch{' '}
+                        Spacing: {computed.letterSpacingCqw.toFixed(3)}cqw | Pitch{' '}
                         {(selectedField.width / Math.max(1, selectedField.boxCount)).toFixed(2)}%
                       </span>
                       <span
@@ -304,7 +304,7 @@ export const FieldInspector: React.FC<FieldInspectorProps> = ({
                       fontSize: Math.max(0.6, Number(e.target.value) || 1.35),
                     })
                   }
-                  className="w-full bg-zinc-900 border border-zinc-700 rounded-md px-2 py-1 text-xs font-mono text-white focus:outline-none focus:border-violet-500"
+                  className="w-full bg-zinc-900 border border-zinc-700 rounded-md px-2 py-1 text-xs font-mono text-white focus:outline-none focus:border-teal-500"
                 />
               </div>
               <div className="flex items-end pb-1">
@@ -315,7 +315,7 @@ export const FieldInspector: React.FC<FieldInspectorProps> = ({
                     onChange={(e) =>
                       onUpdateField(selectedField.id, { bold: e.target.checked })
                     }
-                    className="rounded border-zinc-600 bg-zinc-800 accent-violet-500"
+                    className="rounded border-zinc-600 bg-zinc-800 accent-teal-500"
                   />
                   Bold text
                 </label>
@@ -409,7 +409,7 @@ export const FieldInspector: React.FC<FieldInspectorProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filter..."
-              className="w-full bg-zinc-900 border border-zinc-800 rounded pl-6 pr-2 py-0.5 text-[11px] text-zinc-200 focus:outline-none focus:border-violet-500"
+              className="w-full bg-zinc-900 border border-zinc-800 rounded pl-6 pr-2 py-0.5 text-[11px] text-zinc-200 focus:outline-none focus:border-teal-500"
             />
           </div>
         </div>
@@ -429,9 +429,9 @@ export const FieldInspector: React.FC<FieldInspectorProps> = ({
                   key={field.id}
                   type="button"
                   onClick={() => onSelectField(field.id)}
-                  className={`w-full text-left px-2.5 py-1.5 rounded-md border transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                  className={`w-full text-left px-2.5 py-1.5 rounded-md border transition-colors cursor-pointer flex items-center justify-between gap-2 ${
                     isSelected
-                      ? 'bg-violet-600/20 border-violet-500 text-white'
+                      ? 'bg-teal-600/20 border-teal-500 text-white'
                       : 'bg-zinc-900/70 border-zinc-800 text-zinc-300 hover:border-zinc-700'
                   }`}
                 >

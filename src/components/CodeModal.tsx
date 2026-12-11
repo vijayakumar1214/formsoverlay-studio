@@ -40,7 +40,7 @@ export const CodeModal: React.FC<CodeModalProps> = ({ project, onClose }) => {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="animate-modal-in bg-zinc-900 border border-zinc-700/80 rounded-xl shadow-2xl w-full max-w-4xl max-h-[88vh] flex flex-col"
+        className="bg-zinc-900 border border-zinc-700/80 rounded-lg shadow-2xl w-full max-w-4xl max-h-[88vh] flex flex-col"
       >
         <div className="px-4 py-3 border-b border-zinc-800 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-1 bg-zinc-800 p-0.5 rounded-md border border-zinc-700">
@@ -48,7 +48,7 @@ export const CodeModal: React.FC<CodeModalProps> = ({ project, onClose }) => {
               type="button"
               onClick={() => setTab('html')}
               className={`px-3 py-1 rounded text-xs font-medium cursor-pointer transition-colors ${
-                tab === 'html' ? 'bg-violet-600 text-white' : 'text-zinc-300 hover:text-white'
+                tab === 'html' ? 'bg-teal-600 text-white' : 'text-zinc-300 hover:text-white'
               }`}
             >
               HTML Template
@@ -71,7 +71,7 @@ export const CodeModal: React.FC<CodeModalProps> = ({ project, onClose }) => {
                   type="checkbox"
                   checked={embedImages}
                   onChange={(e) => setEmbedImages(e.target.checked)}
-                  className="accent-violet-500"
+                  className="accent-teal-500"
                 />
                 Embed Base64 images
               </label>
@@ -91,7 +91,7 @@ export const CodeModal: React.FC<CodeModalProps> = ({ project, onClose }) => {
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 active:scale-95 text-white text-xs font-medium transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-teal-600 hover:bg-teal-500 text-white text-xs font-medium transition-colors cursor-pointer"
             >
               {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
               {copied ? 'Copied' : 'Copy'}

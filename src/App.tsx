@@ -3,6 +3,7 @@ import { FileImage, Layers, SlidersHorizontal } from 'lucide-react';
 import { CodeModal } from './components/CodeModal';
 import { FieldInspector } from './components/FieldInspector';
 import { FormCanvas } from './components/FormCanvas';
+import { LegalPage, type LegalDocKind } from './components/LegalPage';
 import { PageSidebar } from './components/PageSidebar';
 import { Toolbar } from './components/Toolbar';
 import type {
@@ -108,9 +109,34 @@ export function App() {
   const [zoom, setZoom] = useState<number>(100);
   const [isLoading, setIsLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string>(
-    'Ready — upload form images or a PDF to begin mapping.'
+    'Ready. Upload form images or a PDF to begin mapping.'
   );
   const [showCodeModal, setShowCodeModal] = useState(false);
+  const [activeView, setActiveView] = useState<'editor' | LegalDocKind>(() => {
+    const p = window.location.pathname.toLowerCase();
+    if (p === '/privacy') return 'privacy';
+    if (p === '/terms') return 'terms';
+    return 'editor';
+  });
+
+  useEffect(() => {
+    const onPopState = () => {
+      const p = window.location.pathname.toLowerCase();
+      if (p === '/privacy') setActiveView('privacy');
+      else if (p === '/terms') setActiveView('terms');
+      else setActiveView('editor');
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigateView = useCallback((next: 'editor' | LegalDocKind) => {
+    const targetPath = next === 'editor' ? '/' : `/${next}`;
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setActiveView(next);
+  }, []);
 
   const activePage = useMemo(
     () => project.pages.find((p) => p.id === activePageId) ?? project.pages[0] ?? null,
@@ -147,7 +173,7 @@ export function App() {
     dispatch({ type: 'UNDO' });
     setStatusMessage(
       prevPages === 0
-        ? 'Undid last action — ready to upload form images or a PDF.'
+        ? 'Undid last action. Ready to upload form images or a PDF.'
         : `Undid last action (${prevPages} page(s)).`
     );
   }, [history.past]);
@@ -158,7 +184,7 @@ export function App() {
     dispatch({ type: 'REDO' });
     setStatusMessage(
       nextPages === 0
-        ? 'Redid action — no pages loaded.'
+        ? 'Redid action. No pages loaded.'
         : `Redid action (${nextPages} page(s)).`
     );
   }, [history.future]);
@@ -220,7 +246,7 @@ export function App() {
     setActivePageId(null);
     setSelectedFieldId(null);
     setMobileTab('canvas');
-    setStatusMessage('Cleared all pages and fields — upload form images or a PDF to begin.');
+    setStatusMessage('Cleared all pages and fields. Upload form images or a PDF to begin.');
   }, [commitProject, project.fields.length, project.pages.length]);
 
   const handleCreateField = useCallback(
@@ -387,8 +413,8 @@ export function App() {
       const deletedLabel = deletedPage ? `Page ${deletedIdx + 1} (${deletedPage.fileName})` : 'page';
       setStatusMessage(
         remainingCount === 0
-          ? `Removed ${deletedLabel} — upload form images or a PDF to begin.`
-          : `Removed ${deletedLabel} — ${remainingCount} page(s) remaining.`
+          ? `Removed ${deletedLabel}. Upload form images or a PDF to begin.`
+          : `Removed ${deletedLabel} (${remainingCount} page(s) remaining).`
       );
     },
     [commitProject, project.pages]
@@ -455,8 +481,18 @@ export function App() {
   const displayedStatus = isLoading
     ? 'Working...'
     : project.pages.length === 0 && statusMessage.startsWith('Added ')
-      ? 'Ready — upload form images or a PDF to begin mapping.'
+      ? 'Ready. Upload form images or a PDF to begin mapping.'
       : statusMessage;
+
+  if (activeView !== 'editor') {
+    return (
+      <LegalPage
+        kind={activeView}
+        onNavigate={(kind) => navigateView(kind)}
+        onBackToEditor={() => navigateView('editor')}
+      />
+    );
+  }
 
   return (
     <div className="h-dvh w-full flex flex-col bg-zinc-950 text-zinc-100 overflow-hidden">
@@ -508,6 +544,7 @@ export function App() {
           );
           setStatusMessage(`Saved ${baseName}.mapping.json`);
         }}
+        onOpenLegal={(kind) => navigateView(kind)}
       />
 
       <div className="flex-1 flex min-h-0">
@@ -568,7 +605,7 @@ export function App() {
           type="button"
           onClick={() => setMobileTab('pages')}
           className={`py-2.5 flex items-center justify-center gap-1 font-medium cursor-pointer transition-colors ${
-            mobileTab === 'pages' ? 'text-violet-400 bg-zinc-900' : 'text-zinc-400'
+            mobileTab === 'pages' ? 'text-teal-400 bg-zinc-900' : 'text-zinc-400'
           }`}
         >
           <Layers className="w-3.5 h-3.5" />
@@ -578,7 +615,7 @@ export function App() {
           type="button"
           onClick={() => setMobileTab('canvas')}
           className={`py-2.5 flex items-center justify-center gap-1 font-medium cursor-pointer border-x border-zinc-800 transition-colors ${
-            mobileTab === 'canvas' ? 'text-violet-400 bg-zinc-900' : 'text-zinc-400'
+            mobileTab === 'canvas' ? 'text-teal-400 bg-zinc-900' : 'text-zinc-400'
           }`}
         >
           <FileImage className="w-3.5 h-3.5" />
@@ -588,7 +625,7 @@ export function App() {
           type="button"
           onClick={() => setMobileTab('inspector')}
           className={`py-2.5 flex items-center justify-center gap-1 font-medium cursor-pointer border-r border-zinc-800 transition-colors ${
-            mobileTab === 'inspector' ? 'text-violet-400 bg-zinc-900' : 'text-zinc-400'
+            mobileTab === 'inspector' ? 'text-teal-400 bg-zinc-900' : 'text-zinc-400'
           }`}
         >
           <SlidersHorizontal className="w-3.5 h-3.5" />
@@ -602,15 +639,32 @@ export function App() {
       {/* Desktop Status Footer with Release Version Tracker */}
       <footer className="hidden lg:flex h-7 shrink-0 border-t border-zinc-800/90 bg-zinc-950 px-3 items-center justify-between text-[11px] text-zinc-400">
         <div className="flex items-center gap-2.5">
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 font-mono text-[10px] text-teal-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse" />
+          <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 font-mono text-[10px] text-teal-400">
             FormOverlay Studio v{__APP_VERSION__}
           </span>
           <span>{displayedStatus}</span>
         </div>
-        <span className="font-mono text-zinc-500">
-          Drag to crop • Drag box to move • Arrow keys to nudge • Del to remove
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="font-mono text-zinc-500">
+            Drag to crop | Drag box to move | Arrow keys to nudge | Del to remove
+          </span>
+          <span className="border-l border-zinc-800 pl-3 flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => navigateView('privacy')}
+              className="hover:text-zinc-200 cursor-pointer"
+            >
+              Privacy Policy
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateView('terms')}
+              className="hover:text-zinc-200 cursor-pointer"
+            >
+              Terms
+            </button>
+          </span>
+        </div>
       </footer>
 
       {showCodeModal && (

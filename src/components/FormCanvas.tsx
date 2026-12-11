@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Grid, Sparkles, UploadCloud, X } from 'lucide-react';
+import { Check, Grid, UploadCloud, X } from 'lucide-react';
 import type { DrawTool, FormPage, InteractionMode, MappedField, PreviewMode } from '../types';
 import { computeFieldStyle } from '../utils/exporter';
 import { formatFieldToken, suggestSampleValue, toSnakeCase } from '../utils/naming';
@@ -227,27 +227,23 @@ export const FormCanvas: React.FC<FormCanvasProps> = ({
         />
         <div
           onClick={() => fileInputRef.current?.click()}
-          className={`max-w-lg w-full rounded-2xl border-2 border-dashed p-6 sm:p-11 text-center cursor-pointer transition-all duration-300 backdrop-blur-sm ${
+          className={`max-w-lg w-full rounded-lg border-2 border-dashed p-6 sm:p-10 text-center cursor-pointer transition-colors ${
             isDropping
-              ? 'border-violet-400 bg-violet-500/15 scale-[1.01] shadow-2xl shadow-violet-500/20'
-              : 'border-zinc-700/80 bg-zinc-900/60 hover:border-violet-500/70 hover:bg-zinc-900/85 hover:shadow-xl hover:shadow-violet-500/10'
+              ? 'border-teal-400 bg-teal-500/10'
+              : 'border-zinc-700 bg-zinc-900/70 hover:border-teal-500/70 hover:bg-zinc-900'
           }`}
         >
-          <div className="animate-float-slow w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-violet-500/20 via-fuchsia-500/20 to-amber-500/20 border border-violet-500/30 flex items-center justify-center">
-            <UploadCloud className="w-7 h-7 text-violet-300" />
+          <div className="w-12 h-12 mx-auto mb-4 rounded-lg bg-zinc-800 border border-zinc-700 flex items-center justify-center">
+            <UploadCloud className="w-6 h-6 text-teal-400" />
           </div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-zinc-800/90 border border-zinc-700 text-[11px] text-amber-300 mb-3">
-            <Sparkles className="w-3 h-3" />
-            Visual Crop &amp; Export Studio
-          </div>
-          <h2 className="text-base sm:text-xl font-semibold text-zinc-100 mb-2">
-            Upload Form Images or PDF
+          <h2 className="text-base sm:text-lg font-semibold text-zinc-100 mb-2">
+            Open Form Pages
           </h2>
           <p className="text-xs sm:text-sm text-zinc-400 mb-5 leading-relaxed">
-            Drop JPG/PNG pages or any multi-page PDF (bank forms, KYC sheets, invoices, or applications). Click &amp; drag to crop field boxes and export ready-to-feed HTML + JSON.
+            Drop PNG, JPG, or PDF files here, or browse from your device to map field coordinates and export HTML and JSON templates.
           </p>
-          <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-gradient-to-r from-violet-600 via-fuchsia-600 to-amber-600 hover:from-violet-500 hover:via-fuchsia-500 hover:to-amber-500 text-white text-xs sm:text-sm font-medium shadow-lg shadow-violet-500/25 transition-all">
-            Choose Files
+          <span className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-medium transition-colors">
+            Select Files
           </span>
         </div>
       </div>
@@ -362,7 +358,7 @@ export const FormCanvas: React.FC<FormCanvasProps> = ({
                 interactionMode === 'draw' ? 'cursor-move' : 'cursor-pointer'
               } ${
                 isSelected
-                  ? 'border-2 border-violet-500 bg-violet-500/15 shadow-sm shadow-violet-500/20 z-20'
+                  ? 'border-2 border-sky-500 bg-sky-500/15 z-20'
                   : 'border border-teal-500/80 bg-teal-400/10 hover:border-amber-400 hover:bg-amber-400/15 z-10'
               }`}
             >
@@ -372,7 +368,7 @@ export const FormCanvas: React.FC<FormCanvasProps> = ({
                   {Array.from({ length: field.boxCount }).map((_, idx) => (
                     <div
                       key={idx}
-                      className="flex-1 h-full border-r border-dashed border-fuchsia-500/45 last:border-r-0"
+                      className="flex-1 h-full border-r border-dashed border-sky-500/45 last:border-r-0"
                     />
                   ))}
                 </div>
@@ -426,7 +422,7 @@ export const FormCanvas: React.FC<FormCanvasProps> = ({
               <span
                 className={`absolute -top-4 left-0 px-1.5 py-0.2 rounded text-[9px] font-mono leading-tight whitespace-nowrap pointer-events-none transition-opacity ${
                   isSelected
-                    ? 'bg-violet-600 text-white opacity-100'
+                    ? 'bg-sky-600 text-white opacity-100'
                     : 'bg-zinc-900/90 text-teal-300 opacity-0 group-hover:opacity-100'
                 }`}
               >
@@ -473,7 +469,7 @@ export const FormCanvas: React.FC<FormCanvasProps> = ({
                           origH: field.height,
                         });
                       }}
-                      className={`absolute w-3.5 h-3.5 lg:w-2 lg:h-2 bg-white border border-violet-600 rounded-[2px] ${posClass}`}
+                      className={`absolute w-3.5 h-3.5 lg:w-2 lg:h-2 bg-white border border-sky-600 rounded-[2px] ${posClass}`}
                     />
                   );
                 })}
@@ -490,19 +486,19 @@ export const FormCanvas: React.FC<FormCanvasProps> = ({
               width: `${drawBox.width}%`,
               height: `${drawBox.height}%`,
             }}
-            className="absolute border-2 border-dashed border-fuchsia-500 bg-fuchsia-500/20 pointer-events-none z-30"
+            className="absolute border-2 border-dashed border-sky-500 bg-sky-500/20 pointer-events-none z-30"
           >
             {drawTool === 'boxed' && (
               <div className="absolute inset-0 flex">
                 {Array.from({ length: Math.max(1, Math.round(drawBox.width / 1.9)) }).map((_, idx) => (
                   <div
                     key={idx}
-                    className="flex-1 h-full border-r border-dashed border-fuchsia-400/50 last:border-r-0"
+                    className="flex-1 h-full border-r border-dashed border-sky-400/50 last:border-r-0"
                   />
                 ))}
               </div>
             )}
-            <span className="absolute -bottom-5 left-0 px-1.5 py-0.5 rounded bg-fuchsia-600 text-white text-[10px] font-mono whitespace-nowrap">
+            <span className="absolute -bottom-5 left-0 px-1.5 py-0.5 rounded bg-sky-600 text-white text-[10px] font-mono whitespace-nowrap">
               {drawBox.width.toFixed(1)}% × {drawBox.height.toFixed(1)}%
               {drawTool === 'boxed' ? ` (~${Math.max(1, Math.round(drawBox.width / 1.9))} boxes)` : ''}
             </span>
@@ -517,7 +513,7 @@ export const FormCanvas: React.FC<FormCanvasProps> = ({
               left: `${Math.min(45, quickField.x)}%`,
               top: `${quickField.y > 82 ? quickField.y - 10 : quickField.y + quickField.height + 0.8}%`,
             }}
-            className="animate-pop-in absolute z-40 max-w-[92%] bg-zinc-900 border border-violet-500 rounded-lg shadow-2xl p-2 flex items-center gap-1.5"
+            className="absolute z-40 max-w-[92%] bg-zinc-900 border border-teal-500 rounded-lg shadow-2xl p-2 flex items-center gap-1.5"
           >
             <input
               ref={quickInputRef}
@@ -536,7 +532,7 @@ export const FormCanvas: React.FC<FormCanvasProps> = ({
                 }
               }}
               placeholder="Field name (e.g. Entity PAN)"
-              className="w-40 sm:w-52 bg-zinc-800 border border-zinc-700 rounded px-2 py-1 text-xs text-white placeholder:text-zinc-400 focus:outline-none focus:border-violet-400"
+              className="w-40 sm:w-52 bg-zinc-800 border border-zinc-700 rounded px-2 py-1 text-xs text-white placeholder:text-zinc-400 focus:outline-none focus:border-teal-400"
             />
             <button
               type="button"
@@ -557,7 +553,7 @@ export const FormCanvas: React.FC<FormCanvasProps> = ({
               }}
               className={`inline-flex items-center gap-1 px-1.5 py-1 rounded text-[11px] font-medium cursor-pointer border transition-colors ${
                 quickField.type === 'boxed'
-                  ? 'bg-fuchsia-600 border-fuchsia-500 text-white'
+                  ? 'bg-sky-600 border-sky-500 text-white'
                   : 'bg-zinc-800 border-zinc-700 text-zinc-300 hover:text-white'
               }`}
               title="Fill characters inside individual boxes"
@@ -579,14 +575,14 @@ export const FormCanvas: React.FC<FormCanvasProps> = ({
                   )
                 }
                 title="Number of character boxes"
-                className="w-12 bg-zinc-800 border border-zinc-700 rounded px-1.5 py-1 text-xs font-mono text-white text-center focus:outline-none focus:border-fuchsia-400"
+                className="w-12 bg-zinc-800 border border-zinc-700 rounded px-1.5 py-1 text-xs font-mono text-white text-center focus:outline-none focus:border-sky-400"
               />
             )}
             <button
               type="button"
               onPointerDown={(e) => e.preventDefault()}
               onClick={commitQuickLabel}
-              className="p-1 rounded bg-violet-600 hover:bg-violet-500 text-white cursor-pointer"
+              className="p-1 rounded bg-teal-600 hover:bg-teal-500 text-white cursor-pointer"
               title="Save field name (Enter)"
             >
               <Check className="w-3.5 h-3.5" />
@@ -609,8 +605,8 @@ export const FormCanvas: React.FC<FormCanvasProps> = ({
       </div>
 
       {isDropping && (
-        <div className="fixed inset-0 bg-violet-950/60 backdrop-blur-xs z-50 flex items-center justify-center pointer-events-none">
-          <div className="animate-pop-in px-6 py-4 rounded-xl bg-zinc-900 border-2 border-dashed border-violet-400 text-violet-200 font-medium shadow-2xl">
+        <div className="fixed inset-0 bg-zinc-950/75 z-50 flex items-center justify-center pointer-events-none">
+          <div className="px-6 py-4 rounded-lg bg-zinc-900 border-2 border-dashed border-teal-500 text-teal-200 font-medium shadow-2xl">
             Drop images or PDF to add pages
           </div>
         </div>

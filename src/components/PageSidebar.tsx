@@ -52,7 +52,7 @@ export const PageSidebar: React.FC<PageSidebarProps> = ({
               type="button"
               onClick={onClearAll}
               title="Clear all uploaded pages & fields"
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-zinc-900 hover:bg-rose-600/90 active:scale-95 text-zinc-400 hover:text-white text-xs border border-zinc-800 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-zinc-900 hover:bg-rose-600/90 text-zinc-400 hover:text-white text-xs border border-zinc-800 transition-colors cursor-pointer"
             >
               <Trash2 className="w-3 h-3" />
               Clear
@@ -61,9 +61,9 @@ export const PageSidebar: React.FC<PageSidebarProps> = ({
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-zinc-900 hover:bg-zinc-800 active:scale-95 text-zinc-200 text-xs border border-zinc-800 transition-all cursor-pointer"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-200 text-xs border border-zinc-800 transition-colors cursor-pointer"
           >
-            <Plus className="w-3 h-3 text-violet-400" />
+            <Plus className="w-3 h-3 text-teal-400" />
             Add
           </button>
         </div>
@@ -83,9 +83,9 @@ export const PageSidebar: React.FC<PageSidebarProps> = ({
               <div
                 key={page.id}
                 onClick={() => onSelectPage(page.id)}
-                className={`group rounded-lg border p-2 cursor-pointer transition-all duration-150 hover:-translate-y-0.5 ${
+                className={`group rounded-lg border p-2 cursor-pointer transition-colors ${
                   isActive
-                    ? 'border-violet-500 bg-violet-500/10 shadow-md shadow-violet-500/10'
+                    ? 'border-teal-500 bg-teal-500/10'
                     : 'border-zinc-800 bg-zinc-900/70 hover:border-zinc-700'
                 }`}
               >
